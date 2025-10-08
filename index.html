@@ -1,0 +1,2221 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Recuérdame Salud</title>
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Google Fonts: Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    
+    <!-- Lucide Icons (Scripts no necesarios, se usan SVGs directos) -->
+
+    <style>
+        /* Estilos personalizados para la aplicación */
+        body {
+            font-family: 'Inter', sans-serif;
+            -webkit-tap-highlight-color: transparent; /* Evita el destello azul en móviles al tocar */
+        }
+
+        /* Simulación de la apariencia de un móvil */
+        .mobile-screen {
+            max-width: 420px;
+            width: 100%;
+            height: 100vh; /* Ocupa toda la altura de la pantalla */
+            margin: auto;
+            /* border-radius: 20px; <-- Eliminado */
+            box-shadow: 0 0 20px rgba(0,0,0,0.1); /* Sombra sutil para escritorio */
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            background-color: #f0f4f8; /* Fondo general de la app */
+        }
+
+        /* Estilo para la transición del menú lateral */
+        #side-menu {
+            transition: transform 0.3s ease-in-out;
+            transform: translateX(-100%);
+        }
+        #side-menu.open {
+            transform: translateX(0);
+        }
+
+        /* Estilo para el overlay del menú */
+        #menu-overlay {
+            transition: opacity 0.3s ease-in-out;
+        }
+
+        /* Estilo para la Tab activa en la barra de navegación */
+        .nav-item.active svg {
+            color: #2563eb;
+        }
+        .nav-item.active div {
+            color: #2563eb;
+        }
+        .nav-item.active {
+            background-color: #e0f2fe;
+            border-radius: 9999px;
+        }
+        
+        /* Estilo para el gradiente de botones */
+        .btn-gradient {
+            background-image: linear-gradient(to right, #38bdf8, #3b82f6);
+        }
+        .btn-gradient:hover {
+            background-image: linear-gradient(to right, #0ea5e9, #2563eb);
+        }
+        
+        /* Animación para modales y notificaciones */
+        @keyframes fadeIn {
+            from { opacity: 0; transform: scale(0.95); }
+            to { opacity: 1; transform: scale(1); }
+        }
+        .modal, .notification-toast {
+            animation: fadeIn 0.2s ease-out;
+        }
+
+        .form-input {
+            margin-top: 0.25rem;
+            width: 100%;
+            padding: 0.75rem 1rem;
+            background-color: #f9fafb;
+            border-radius: 0.5rem;
+            border: 1px solid #95b8d1;
+            box-shadow: 0 1px 2px 0 #d6eadf;
+            transition: all 0.2s;
+        }
+        .form-input:focus {
+            outline: none;
+            box-shadow: 0 0 0 3px rgba(214, 234, 223, 0.7);
+            border-color: #809bce;
+        }
+        
+        /* Estilos para selecciones con checkbox y radio como botones */
+        .btn-checkbox-label, .btn-radio-label {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 0.5rem 0.75rem;
+            border: 1px solid #d1d5db;
+            border-radius: 0.5rem;
+            cursor: pointer;
+            transition: all 0.2s ease-in-out;
+            background-color: #f9fafb;
+        }
+        .btn-checkbox:checked + .btn-checkbox-label,
+        .btn-radio:checked + .btn-radio-label {
+            background-color: #e0f2fe;
+            border-color: #3b82f6;
+            color: #2573eb;
+            font-weight: 600;
+        }
+
+        /* Estilo para emojis en TEA modal */
+        .emoji-radio-label {
+            transition: all 0.2s ease-in-out;
+            transform: scale(0.95);
+            padding: 0.5rem;
+            border-radius: 0.75rem;
+            border: 2px solid transparent;
+        }
+        .emoji-radio:checked + .emoji-radio-label {
+            transform: scale(1.1);
+            background-color: #e0f2fe;
+            border-color: #3b82f6;
+        }
+    </style>
+</head>
+<body class="bg-gray-200">
+
+    <div class="mobile-screen relative">
+        <!-- Contenido principal de la aplicación -->
+        <main id="app-content" class="flex-1 overflow-y-auto">
+            <!-- PANTALLA DE LOGIN (Inicialmente visible) -->
+            <div id="login-screen" class="page flex flex-col bg-white h-full">
+                <div class="px-6 text-center pt-4 pb-2">
+                    <div class="inline-flex items-center justify-center bg-blue-100 text-blue-600 w-16 h-16 rounded-2xl mb-4">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-heart-pulse"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/><path d="M3.22 12H9.5l.7-1 2.1 4.3 2.1-4.3.7 1h6.28"/></svg>
+                    </div>
+                    <h1 class="text-2xl font-bold text-gray-800">Bienvenido</h1>
+                    <p class="text-gray-500 mt-1">Tu asistente personal de salud</p>
+                </div>
+                <div class="flex-1 px-6 py-4 flex flex-col justify-center">
+                    <div class="space-y-4">
+                        <div>
+                            <label class="text-sm font-medium text-gray-600">Email</label>
+                            <input type="email" placeholder="tu@email.com" class="mt-1 w-full px-4 py-3 bg-gray-50 rounded-lg border border-gray-200 focus:outline-none focus:ring-2 focus:ring-blue-400">
+                        </div>
+                        <div>
+                            <label class="text-sm font-medium text-gray-600">Contraseña</label>
+                            <input type="password" placeholder="Tu número de identificación" class="mt-1 w-full px-4 py-3 bg-gray-50 rounded-lg border border-gray-200 focus:outline-none focus:ring-2 focus:ring-blue-400">
+                        </div>
+                    </div>
+                    <button id="login-btn" class="w-full mt-6 py-3 text-white font-semibold rounded-lg shadow-md btn-gradient">Iniciar Sesión</button>
+                    <button id="create-user-btn" class="w-full mt-3 py-3 text-blue-600 font-semibold bg-blue-50 rounded-lg border border-blue-200">Crear Usuario</button>
+                    <div class="text-center mt-6">
+                        <button id="guest-login-btn" class="text-gray-500 font-medium px-4 py-2 rounded-lg hover:bg-gray-100 transition-colors duration-200">Explorar como invitado</button>
+                        <p class="text-xs text-gray-400 mt-2">¿Olvidaste tu contraseña?</p>
+                    </div>
+                </div>
+                
+                <div>
+                    <div class="px-6 pt-6 border-t border-gray-200">
+                            <!-- <h3 class="text-center text-sm font-semibold text-gray-500 mb-4">Condiciones de salud:</h3>-->
+                            <div class="flex flex-wrap justify-center gap-x-4 gap-y-3 text-sm text-gray-600 pb-4">
+                                <div class="flex items-center gap-1.5">
+                                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-heart-pulse text-red-500"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/><path d="M3.22 12H9.5l.7-1 2.1 4.3 2.1-4.3.7 1h6.28"/></svg>
+                                    <span>Cardíaco</span>
+                                </div>
+                                <div class="flex items-center gap-1.5">
+                                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-droplets text-sky-500"><path d="M7 16.3c2.2 0 4-1.83 4-4.05 0-1.16-.57-2.26-1.7-3.02C8.23 8.5 8 7.2 8 6c0-2.2 1.8-4 4-4s4 1.8 4 4c0 1.2-.23 2.5-1.3 3.23-.95.64-1.7 1.86-1.7 3.02 0 2.23 1.8 4.05 4 4.05"/><path d="M12 22s7-4 7-10c0-3.87-3.13-7-7-7s-7 3.13-7 7c0 6 7 10 7 10z"/></svg>
+                                    <span>Renal</span>
+                                </div>
+                                <div class="flex items-center gap-1.5">
+                                     <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-pipette text-emerald-500"><path d="m2 22 1-1h3l9-9"/><path d="M3 21v-3l9-9"/><path d="m15 6 3.4-3.4a2.1 2.1 0 1 1 3 3L18 9l.4.4c.9.9.9 2.5 0 3.4l-2.1 2.1c-.9.9-2.5.9-3.4 0L12.5 15l-1-1Z"/></svg>
+                                    <span>Diabetes</span>
+                                </div>
+                                 <div class="flex items-center gap-1.5">
+                                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-brain-circuit text-purple-500"><path d="M12 5a3 3 0 1 0-5.993.25"/><path d="M12 5a3 3 0 1 1 5.993.25"/><path d="M15 13a3 3 0 1 0-5.993.25"/><path d="M15 13a3 3 0 1 1 5.993.25"/><path d="M9 13a3 3 0 1 1-5.993.25"/><path d="M6.007 13.25A3 3 0 1 0 9 13"/><path d="M12 21a3 3 0 1 0-5.993-.25"/><path d="M12 21a3 3 0 1 1 5.993.25"/><path d="M6.243 8.515A3 3 0 0 0 4.231 9.87a2.98 2.98 0 0 0-1.933 2.898"/><path d="M17.757 8.515A3 3 0 0 1 19.769 9.87a2.98 2.98 0 0 1 1.933 2.898"/><path d="M9.243 16.515A3 3 0 0 0 7.231 17.87a2.98 2.98 0 0 0-1.933 2.898"/><path d="M14.757 16.515A3 3 0 0 1 16.769 17.87a2.98 2.98 0 0 1 1.933 2.898"/><path d="M13.25 5.007A3 3 0 0 1 12 7a3 3 0 0 1-1.25-1.993"/><path d="M13.25 13.007A3 3 0 0 1 12 15a3 3 0 0 1-1.25-1.993"/><path d="M10.75 13.007A3 3 0 0 0 12 15a3 3 0 0 0 1.25-1.993"/><path d="M4.231 12.768A3 3 0 0 1 6 12a3 3 0 0 1 1.768.768"/><path d="M19.769 12.768A3 3 0 0 0 18 12a3 3 0 0 0-1.768.768"/><path d="M7.231 20.768A3 3 0 0 1 9 20a3 3 0 0 1 1.768.768"/><path d="M16.769 20.768A3 3 0 0 0 15 20a3 3 0 0 0-1.768.768"/></svg>
+                                    <span>TEA</span>
+                                </div>
+                                <div class="flex items-center gap-1.5">
+                                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-dna text-amber-500"><path d="M2 15c6.667-6 13.333 0 20-6"/><path d="M9 22c1.798-1.998 2.518-3.999 2-6-1.54-5.997-5.52-5.996-7 0-1.328 5.38.74 6 2 6"/><path d="M22 8c-6.667 6-13.333 0-20 6"/><path d="M15 2c-1.798 1.998-2.518 3.999-2 6 1.54 5.997 5.52 5.996 7 0 1.328-5.38-.74-6-2-6"/></svg>
+                                    <span>Artritis</span>
+                                </div>
+                                <div class="flex items-center gap-1.5">
+                                     <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-stethoscope text-gray-500"><path d="M4.8 2.3A.3.3 0 1 0 5 2a.3.3 0 0 0-.2.3"/><path d="M6.4 4c.2-.2.5-.2.7 0l5.4 5.4c.2.2.2.5 0 .7l-5.4 5.4c-.2.2-.5.2-.7 0L1 10.1c-.2-.2-.2-.5 0-.7l5.4-5.4Z"/><path d="M16 4a2 2 0 0 0-2 2v2"/><path d="M16 10a2 2 0 0 0 2-2V6"/><path d="M15 11h.01"/><path d="M18 11h.01"/><path d="M21 11h.01"/><path d="M12 17v3a2 2 0 0 0 2 2h2a2 2 0 0 0 2-2v-3"/></svg>
+                                    <span>General</span>
+                                </div>
+                            </div>
+                        </div>
+                    <div class="text-center text-xs text-white" style="background-color: #c8dfe2; padding: 5px;">
+                        &copy; By VivirAplcaciones 2025
+                    </div>
+                </div>
+            </div>
+
+            <!-- PANTALLA DE CREAR USUARIO (Oculta) -->
+            <div id="create-user-screen" class="page hidden bg-white">
+                <div class="p-4 border-b text-white" style="background-color: #809bce;">
+                     <h1 class="text-xl font-bold text-center">Crear Usuario</h1>
+                </div>
+                <div class="p-6">
+                    <form class="space-y-6">
+                        <!-- Información Personal -->
+                        <div>
+                            <h2 class="font-semibold mb-3" style="color: #809bce;">Información Personal</h2>
+                            <div class="space-y-4">
+                                <div>
+                                    <label class="text-sm font-medium text-gray-600">Foto de Perfil (Opcional)</label>
+                                    <div class="mt-1 grid grid-cols-2 gap-3">
+                                        <button type="button" class="w-full flex items-center justify-center gap-2 py-2.5 text-sm font-semibold text-gray-700 bg-gray-100 rounded-lg border border-gray-200">
+                                            <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-camera"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/></svg>
+                                            Tomar Foto
+                                        </button>
+                                        <button type="button" class="w-full flex items-center justify-center gap-2 py-2.5 text-sm font-semibold text-gray-700 bg-gray-100 rounded-lg border border-gray-200">
+                                             <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-upload"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" x2="12" y1="3" y2="15"/></svg>
+                                            Subir Imagen
+                                        </button>
+                                    </div>
+                                </div>
+                                <div>
+                                    <label class="text-sm font-medium text-gray-600">Nombre Completo *</label>
+                                    <input type="text" placeholder="Nombre completo" class="form-input">
+                                </div>
+                                <div class="grid grid-cols-2 gap-4">
+                                    <div>
+                                        <label class="text-sm font-medium text-gray-600">Edad *</label>
+                                        <select class="form-input">
+                                            <option>Seleccionar</option>
+                                            <!-- Opciones del 1 al 100 se pueden generar dinámicamente -->
+                                            <script>
+                                                for(let i = 1; i <= 100; i++) {
+                                                    document.write(`<option value="${i}">${i}</option>`);
+                                                }
+                                            </script>
+                                        </select>
+                                    </div>
+                                    <div>
+                                        <label class="text-sm font-medium text-gray-600">Tipo de Sangre *</label>
+                                        <select class="form-input">
+                                            <option>Seleccionar</option>
+                                            <option>A+</option> <option>A-</option>
+                                            <option>B+</option> <option>B-</option>
+                                            <option>AB+</option> <option>AB-</option>
+                                            <option>O+</option> <option>O-</option>
+                                        </select>
+                                    </div>
+                                </div>
+                                 <div>
+                                    <label class="text-sm font-medium text-gray-600">Peso (Kg) *</label>
+                                    <input type="number" pattern="[0-9]*" inputmode="numeric" placeholder="Peso en Kg" class="form-input">
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Información de Acceso -->
+                        <div>
+                            <h2 class="font-semibold mb-3" style="color: #809bce;">Información de Acceso</h2>
+                            <div class="space-y-4">
+                                <div>
+                                    <label class="text-sm font-medium text-gray-600">Email *</label>
+                                    <input type="email" placeholder="tu@email.com" class="form-input">
+                                </div>
+                                <div>
+                                    <label class="text-sm font-medium text-gray-600">Contraseña *</label>
+                                    <input type="password" placeholder="Número de identificación" class="form-input">
+                                </div>
+                            </div>
+                        </div>
+
+                         <!-- Información Médica -->
+                        <div class="py-4 border-y" style="border-color: #d6eadf;">
+                            <h2 class="font-semibold mb-4" style="color: #809bce;">Información Médica</h2>
+                            <div class="space-y-4">
+                               <div>
+                                 <label class="text-sm font-medium text-gray-600">Condiciones Médicas (Selección Múltiple) *</label>
+                                 <div class="mt-2 grid grid-cols-2 gap-x-4 gap-y-3 text-gray-800">
+                                     <label class="flex items-center space-x-2">
+                                        <input type="checkbox" class="rounded border-gray-400 text-[#95b8d1] focus:ring-[#95b8d1]"> 
+                                        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-droplets text-sky-500"></svg>
+                                        <span class="font-bold">Renal</span>
+                                    </label>
+                                     <label class="flex items-center space-x-2">
+                                        <input type="checkbox" class="rounded border-gray-400 text-[#95b8d1] focus:ring-[#95b8d1]"> 
+                                        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-heart-pulse text-red-500"></svg>
+                                        <span class="font-bold">Cardiaco</span>
+                                    </label>
+                                     <label class="flex items-center space-x-2">
+                                        <input type="checkbox" class="rounded border-gray-400 text-[#95b8d1] focus:ring-[#95b8d1]"> 
+                                         <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-brain-circuit text-purple-500"></svg>
+                                        <span class="font-bold">TEA</span>
+                                    </label>
+                                     <label class="flex items-center space-x-2">
+                                        <input type="checkbox" class="rounded border-gray-400 text-[#95b8d1] focus:ring-[#95b8d1]"> 
+                                         <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-pipette text-emerald-500"></svg>
+                                        <span class="font-bold">Diabetes</span>
+                                    </label>
+                                     <label class="flex items-center space-x-2">
+                                        <input type="checkbox" class="rounded border-gray-400 text-[#95b8d1] focus:ring-[#95b8d1]"> 
+                                         <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-dna text-amber-500"></svg>
+                                        <span class="font-bold">Artritis</span>
+                                    </label>
+                                     <label class="flex items-center space-x-2">
+                                        <input type="checkbox" class="rounded border-gray-400 text-[#95b8d1] focus:ring-[#95b8d1]"> 
+                                         <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-stethoscope text-gray-500"></svg>
+                                        <span class="font-bold">General</span>
+                                    </label>
+                                 </div>
+                               </div>
+                               <div>
+                                 <label class="text-sm font-medium text-gray-600">Alergias</label>
+                                 <div class="relative mt-1">
+                                    <input type="text" placeholder="Escribir alergia" class="form-input">
+                                    <button type="button" class="absolute right-2 top-1/2 -translate-y-1/2 font-semibold text-sm text-gray-800 px-3 py-1 rounded-md" style="background-color: #b8e0d2;">+ Agregar</button>
+                                 </div>
+                               </div>
+                            </div>
+                        </div>
+
+                        <!-- Contacto y Seguridad -->
+                         <div>
+                            <h2 class="font-semibold mb-3" style="color: #809bce;">Contacto y Seguridad</h2>
+                            <div class="space-y-4">
+                                <div>
+                                    <label class="text-sm font-medium text-gray-600">EPS *</label>
+                                    <input type="text" placeholder="Nombre de tu EPS" class="form-input">
+                                </div>
+                                <div class="grid grid-cols-2 gap-4">
+                                    <div>
+                                        <label class="text-sm font-medium text-gray-600">Teléfono EPS</label>
+                                        <input type="tel" placeholder="Teléfono de la EPS" class="form-input">
+                                    </div>
+                                    <div>
+                                        <label class="text-sm font-medium text-gray-600">Dirección EPS</label>
+                                        <input type="text" placeholder="Dirección de la EPS" class="form-input">
+                                    </div>
+                                </div>
+                                <div>
+                                    <label class="text-sm font-medium text-gray-600">Contacto de Emergencia *</label>
+                                    <input type="text" placeholder="Nombre del contacto" class="form-input">
+                                </div>
+                                <div>
+                                    <label class="text-sm font-medium text-gray-600">Teléfono de Emergencia *</label>
+                                    <input type="tel" placeholder="Teléfono" class="form-input">
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="flex items-center justify-between pt-4 gap-4">
+                            <button id="back-to-login-btn" type="button" class="w-full py-3 text-gray-700 font-semibold bg-gray-200 rounded-lg">Atrás</button>
+                            <button type="submit" class="w-full py-3 text-white font-semibold rounded-lg shadow-md btn-gradient">Guardar y Continuar</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <!-- PANTALLA DE RESUMEN (Oculta) -->
+            <div id="summary-screen" class="page hidden flex flex-col h-full">
+                 <div class="p-4 flex-1 overflow-y-auto">
+                    <div class="px-2 flex justify-between items-center mb-4">
+                        <div>
+                            <h1 class="text-2xl font-bold text-gray-800">¡Hola, Invitado!</h1>
+                            <p class="text-gray-500">Explorando Recuérdame Salud</p>
+                        </div>
+                         <div class="bg-white rounded-full p-2">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-settings text-gray-600"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 0 2l-.15.08a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l-.22-.38a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1 0-2l.15-.08a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></svg>
+                        </div>
+                    </div>
+
+                    <div class="px-2 bg-yellow-100 text-yellow-800 text-sm font-medium rounded-lg py-1.5 mb-4 text-center">Modo Demo - Datos de ejemplo</div>
+
+                    <div class="grid grid-cols-2 gap-4 px-2">
+                        <div class="bg-white p-4 rounded-2xl shadow-sm flex flex-col items-start space-y-2">
+                            <div class="bg-blue-100 text-blue-600 p-2 rounded-lg">
+                                 <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-pill"><path d="m10.5 20.5 10-10a4.95 4.95 0 1 0-7-7l-10 10a4.95 4.95 0 1 0 7 7Z"/><path d="m8.5 8.5 7 7"/></svg>
+                            </div>
+                            <span class="text-lg font-semibold text-gray-800">Medicamentos</span>
+                            <span id="meds-count" class="text-sm text-gray-500">0 activos</span>
+                        </div>
+                        <div class="bg-white p-4 rounded-2xl shadow-sm flex flex-col items-start space-y-2">
+                             <div class="bg-cyan-100 text-cyan-600 p-2 rounded-lg">
+                                 <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-calendar-days"><path d="M8 2v4"/><path d="M16 2v4"/><rect width="18" height="18" x="3" y="4" rx="2"/><path d="M3 10h18"/><path d="M8 14h.01"/><path d="M12 14h.01"/><path d="M16 14h.01"/><path d="M8 18h.01"/><path d="M12 18h.01"/><path d="M16 18h.01"/></svg>
+                            </div>
+                            <span class="text-lg font-semibold text-gray-800">Citas</span>
+                            <span id="appointments-count" class="text-sm text-gray-500">2 próximas</span>
+                        </div>
+                    </div>
+
+                    <div id="next-med-card" class="bg-white p-4 rounded-2xl shadow-sm mt-4 mx-2"></div>
+                    <div id="next-appointment-card" class="bg-white p-4 rounded-2xl shadow-sm mt-4 mx-2"></div>
+                </div>
+                 <!-- Barra de navegación inferior -->
+                <nav id="bottom-nav-summary" class="bg-white/80 backdrop-blur-md border-t border-gray-200 h-20 flex justify-around items-center px-4" style="border-top-left-radius: 20px; border-top-right-radius: 20px;">
+                </nav>
+            </div>
+
+            <!-- PANTALLA DE MEDICAMENTOS (Oculta) -->
+            <div id="meds-screen" class="page hidden flex flex-col h-full">
+                <div class="p-4 flex-1 overflow-y-auto">
+                    <div class="flex justify-between items-center px-2 mb-4">
+                        <div>
+                            <h1 class="text-2xl font-bold" style="color: #809bce;">Medicamentos</h1>
+                            <p class="text-gray-500">Gestiona tus medicamentos y recordatorios</p>
+                        </div>
+                        <button id="add-med-btn-header" class="flex items-center gap-2 px-4 py-2 text-white font-semibold rounded-lg shadow-md btn-gradient hidden">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-plus"><path d="M5 12h14"/><path d="M12 5v14"/></svg>
+                            Agregar
+                        </button>
+                    </div>
+                    <div id="meds-content" class="px-2">
+                        <!-- Contenido dinámico: lista o estado vacío -->
+                    </div>
+                </div>
+                 <!-- Barra de navegación inferior -->
+                <nav id="bottom-nav-meds" class="bg-white/80 backdrop-blur-md border-t border-gray-200 h-20 flex justify-around items-center px-4" style="border-top-left-radius: 20px; border-top-right-radius: 20px;">
+                </nav>
+            </div>
+
+             <!-- PANTALLA DE CITAS (Oculta) -->
+            <div id="appointments-screen" class="page hidden flex flex-col h-full">
+                <div class="p-4 flex-1 overflow-y-auto">
+                     <div class="flex justify-between items-center px-2 mb-4">
+                        <div>
+                            <h1 class="text-2xl font-bold" style="color: #809bce;">Citas Médicas</h1>
+                            <p class="text-gray-500">Gestiona tus citas y recordatorios</p>
+                        </div>
+                         <button id="add-appointment-btn-header" class="flex items-center gap-2 px-4 py-2 text-white font-semibold rounded-lg shadow-md btn-gradient hidden">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-plus"><path d="M5 12h14"/><path d="M12 5v14"/></svg>
+                            Agregar Cita
+                        </button>
+                    </div>
+                    <div id="appointments-content" class="px-2">
+                         <!-- Contenido dinámico: lista o estado vacío -->
+                    </div>
+                </div>
+                 <!-- Barra de navegación inferior -->
+                <nav id="bottom-nav-appointments" class="bg-white/80 backdrop-blur-md border-t border-gray-200 h-20 flex justify-around items-center px-4" style="border-top-left-radius: 20px; border-top-right-radius: 20px;">
+                </nav>
+            </div>
+
+            <!-- PANTALLA DE AGENDA (Nueva) -->
+            <div id="agenda-screen" class="page hidden flex flex-col h-full">
+                <div class="p-4 flex-1 overflow-y-auto">
+                     <div class="flex justify-between items-center px-2 mb-4">
+                        <div>
+                            <h1 class="text-2xl font-bold" style="color: #809bce;">Agenda de Contactos</h1>
+                            <p class="text-gray-500">Guarda contactos de médicos y familiares</p>
+                        </div>
+                    </div>
+                    <div id="agenda-content" class="px-2">
+                         <!-- Contenido dinámico: lista o estado vacío -->
+                    </div>
+                </div>
+                 <!-- Barra de navegación inferior -->
+                <nav id="bottom-nav-agenda" class="bg-white/80 backdrop-blur-md border-t border-gray-200 h-20 flex justify-around items-center px-4" style="border-top-left-radius: 20px; border-top-right-radius: 20px;">
+                </nav>
+            </div>
+
+             <!-- PANTALLA DE CONTROL DE DIABETES (Nueva) -->
+            <div id="diabetes-screen" class="page hidden flex flex-col h-full">
+                <div class="p-4 flex-1 overflow-y-auto">
+                     <div class="px-2 mb-4">
+                        <h1 class="text-2xl font-bold" style="color: #809bce;">Control de Diabetes</h1>
+                        <p class="text-gray-500">Monitorea tu glucosa y medicación</p>
+                    </div>
+                    <div id="diabetes-content" class="px-2">
+                         <!-- Contenido dinámico: lista o estado vacío -->
+                    </div>
+                </div>
+                 <nav id="bottom-nav-diabetes" class="bg-white/80 backdrop-blur-md border-t border-gray-200 h-20 flex justify-around items-center px-4" style="border-top-left-radius: 20px; border-top-right-radius: 20px;">
+                </nav>
+            </div>
+
+             <!-- PANTALLA DE CONTROL DE ARTRITIS (Nueva) -->
+            <div id="arthritis-screen" class="page hidden flex flex-col h-full">
+                <div class="p-4 flex-1 overflow-y-auto">
+                     <div class="px-2 mb-4">
+                        <h1 class="text-2xl font-bold" style="color: #809bce;">Control de Artritis</h1>
+                        <p class="text-gray-500">Seguimiento de síntomas y medicación</p>
+                    </div>
+                    <div id="arthritis-content" class="px-2">
+                         <!-- Contenido dinámico: lista o estado vacío -->
+                    </div>
+                </div>
+                 <nav id="bottom-nav-arthritis" class="bg-white/80 backdrop-blur-md border-t border-gray-200 h-20 flex justify-around items-center px-4" style="border-top-left-radius: 20px; border-top-right-radius: 20px;">
+                </nav>
+            </div>
+
+             <!-- PANTALLA DE CONTROL DE TEA (Nueva) -->
+            <div id="tea-screen" class="page hidden flex flex-col h-full">
+                <div class="p-4 flex-1 overflow-y-auto">
+                     <div class="px-2 mb-4">
+                        <h1 class="text-2xl font-bold" style="color: #809bce;">Seguimiento Diario (TEA)</h1>
+                        <p class="text-gray-500">Registra estados de ánimo, interacciones y rutinas.</p>
+                    </div>
+                    <div id="tea-content" class="px-2">
+                         <!-- Contenido dinámico: lista o estado vacío -->
+                    </div>
+                </div>
+                 <nav id="bottom-nav-tea" class="bg-white/80 backdrop-blur-md border-t border-gray-200 h-20 flex justify-around items-center px-4" style="border-top-left-radius: 20px; border-top-right-radius: 20px;">
+                </nav>
+            </div>
+
+            <!-- PANTALLA DE BIENESTAR (Nueva) -->
+            <div id="bienestar-screen" class="page hidden flex flex-col h-full">
+                <div class="p-4 flex-1 overflow-y-auto">
+                     <div class="px-2 mb-4">
+                        <h1 class="text-2xl font-bold" style="color: #809bce;">Bienestar y Cuidados</h1>
+                        <p class="text-gray-500">Información importante para el cuidado de tu salud</p>
+                    </div>
+                    <div id="bienestar-content" class="px-2">
+                         <!-- Contenido dinámico: Acordeones -->
+                    </div>
+                </div>
+                 <nav id="bottom-nav-bienestar" class="bg-white/80 backdrop-blur-md border-t border-gray-200 h-20 flex justify-around items-center px-4" style="border-top-left-radius: 20px; border-top-right-radius: 20px;">
+                </nav>
+            </div>
+
+            <!-- PANTALLA DE CONDICIONES (Oculta) -->
+            <div id="conditions-screen" class="page hidden flex flex-col h-full">
+                <div class="p-4 flex-1 overflow-y-auto">
+                    <h1 class="text-2xl font-bold text-gray-800 px-2 mb-4">Condiciones Médicas</h1>
+                     <div class="space-y-3 px-2">
+                        <div class="bg-white p-4 rounded-xl shadow-sm flex items-center justify-between">
+                            <div class="flex items-center gap-3">
+                                <div class="bg-red-100 text-red-600 p-2 rounded-lg">
+                                    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-heart-pulse"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/><path d="M3.22 12H9.5l.7-1 2.1 4.3 2.1-4.3.7 1h6.28"/></svg>
+                                </div>
+                                <div>
+                                    <h3 class="font-semibold text-gray-800">Control Hipertensión</h3>
+                                    <p class="text-sm text-gray-500">Registros de presión arterial</p>
+                                </div>
+                            </div>
+                            <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-chevron-right text-gray-400"><path d="m9 18 6-6-6-6"/></svg>
+                        </div>
+                         <div class="bg-white p-4 rounded-xl shadow-sm flex items-center justify-between">
+                            <div class="flex items-center gap-3">
+                                <div class="bg-green-100 text-green-600 p-2 rounded-lg">
+                                    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-activity"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>
+                                </div>
+                                <div>
+                                    <h3 class="font-semibold text-gray-800">Control Diabetes</h3>
+                                    <p class="text-sm text-gray-500">Niveles de glucosa</p>
+                                </div>
+                            </div>
+                            <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-chevron-right text-gray-400"><path d="m9 18 6-6-6-6"/></svg>
+                        </div>
+                         <div class="bg-white p-4 rounded-xl shadow-sm flex items-center justify-between">
+                            <div class="flex items-center gap-3">
+                                <div class="bg-sky-100 text-sky-600 p-2 rounded-lg">
+                                    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-droplets"><path d="M7 16.3c2.2 0 4-1.83 4-4.05 0-1.16-.57-2.26-1.7-3.02C8.23 8.5 8 7.2 8 6c0-2.2 1.8-4 4-4s4 1.8 4 4c0 1.2-.23 2.5-1.3 3.23-.95.64-1.7 1.86-1.7 3.02 0 2.23 1.8 4.05 4 4.05"/><path d="M12 22s7-4 7-10c0-3.87-3.13-7-7-7s-7 3.13-7 7c0 6 7 10 7 10z"/></svg>
+                                </div>
+                                <div>
+                                    <h3 class="font-semibold text-gray-800">Hemodiálisis</h3>
+                                    <p class="text-sm text-gray-500">Balance hídrico</p>
+                                </div>
+                            </div>
+                             <span class="text-xs font-semibold bg-cyan-200 text-cyan-800 px-2 py-0.5 rounded-full">Renal</span>
+                        </div>
+                    </div>
+                </div>
+                 <!-- Barra de navegación inferior -->
+                 <nav id="bottom-nav-conditions" class="bg-white/80 backdrop-blur-md border-t border-gray-200 h-20 flex justify-around items-center px-4" style="border-top-left-radius: 20px; border-top-right-radius: 20px;">
+                </nav>
+            </div>
+
+        </main>
+
+        <!-- Contenedor para la barra de navegación que se clonará -->
+        <div id="bottom-nav-container" class="hidden">
+             <button class="nav-item flex-1 p-2 flex flex-col items-center justify-center space-y-1 text-gray-500" data-page="summary-screen">
+                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-layout-grid"><rect width="18" height="18" x="3" y="3" rx="2"/><path d="M3 12h18"/><path d="M12 3v18"/></svg>
+                <div class="text-xs font-medium">Resumen</div>
+            </button>
+            <button class="nav-item flex-1 p-2 flex flex-col items-center justify-center space-y-1 text-gray-500" data-page="meds-screen">
+                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-pill"><path d="m10.5 20.5 10-10a4.95 4.95 0 1 0-7-7l-10 10a4.95 4.95 0 1 0 7 7Z"/><path d="m8.5 8.5 7 7"/></svg>
+                <div class="text-xs font-medium">Med'tos</div>
+            </button>
+            <button class="nav-item flex-1 p-2 flex flex-col items-center justify-center space-y-1 text-gray-500" data-page="appointments-screen">
+                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-calendar-check"><path d="M8 2v4"/><path d="M16 2v4"/><rect width="18" height="18" x="3" y="4" rx="2"/><path d="M3 10h18"/><path d="m9 16 2 2 4-4"/></svg>
+                <div class="text-xs font-medium">Citas</div>
+            </button>
+            <button class="nav-item flex-1 p-2 flex flex-col items-center justify-center space-y-1 text-gray-500" data-page="menu-screen">
+                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-menu"><line x1="4" x2="20" y1="12" y2="12"/><line x1="4" x2="20" y1="6" y2="6"/><line x1="4" x2="20" y1="18" y2="18"/></svg>
+                <div class="text-xs font-medium">Menú</div>
+            </button>
+        </div>
+        
+
+        <!-- Menú Lateral (Oculto) -->
+        <div id="menu-overlay" class="absolute inset-0 bg-black/40 hidden z-40"></div>
+        <div id="side-menu" class="absolute top-0 left-0 h-full w-3/4 max-w-xs bg-white shadow-xl z-50 p-4 flex flex-col">
+            <div class="flex items-start justify-between mb-6">
+                <div>
+                     <div class="flex items-center gap-2">
+                        <div class="bg-blue-100 text-blue-600 w-10 h-10 rounded-lg flex items-center justify-center">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-heart-pulse"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/><path d="M3.22 12H9.5l.7-1 2.1 4.3 2.1-4.3.7 1h6.28"/></svg>
+                        </div>
+                        <div>
+                             <h2 class="font-bold text-gray-800">Recuérdame Salud</h2>
+                             <p class="text-sm text-gray-500">Modo Demo</p>
+                        </div>
+                     </div>
+                </div>
+                <button id="close-menu-btn" class="text-gray-500 hover:text-gray-800">
+                     <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-x"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+                </button>
+            </div>
+            <nav class="flex-1 space-y-1">
+                <a href="#" class="side-menu-item flex items-center gap-4 px-3 py-2.5 rounded-lg text-gray-700 font-medium hover:bg-gray-100" data-page="summary-screen"><svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-layout-grid text-gray-500"><rect width="18" height="18" x="3" y="3" rx="2"/><path d="M3 12h18"/><path d="M12 3v18"/></svg> Resumen General</a>
+                <a href="#" data-page="conditions-screen" class="side-menu-item flex items-center gap-4 px-3 py-2.5 rounded-lg text-gray-700 font-medium hover:bg-gray-100"><svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-heart-pulse text-red-500"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/><path d="M3.22 12H9.5l.7-1 2.1 4.3 2.1-4.3.7 1h6.28"/></svg> Control Hipertensión</a>
+                <a href="#" data-page="bcm-screen" class="side-menu-item flex items-center justify-between gap-4 px-3 py-2.5 rounded-lg text-gray-700 font-medium hover:bg-gray-100">
+                    <div class="flex items-center gap-4">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-droplets text-sky-500"><path d="M7 16.3c2.2 0 4-1.83 4-4.05 0-1.16-.57-2.26-1.7-3.02C8.23 8.5 8 7.2 8 6c0-2.2 1.8-4 4-4s4 1.8 4 4c0 1.2-.23 2.5-1.3 3.23-.95.64-1.7 1.86-1.7 3.02 0 2.23 1.8 4.05 4 4.05"/><path d="M12 22s7-4 7-10c0-3.87-3.13-7-7-7s-7 3.13-7 7c0 6 7 10 7 10z"/></svg> 
+                        <span>BCM (Balance Hídrico)</span>
+                    </div>
+                    <span class="text-xs font-semibold bg-cyan-100 text-cyan-700 px-2 py-0.5 rounded-full">Renal</span>
+                </a>
+                <a href="#" data-page="tea-screen" class="side-menu-item flex items-center gap-4 px-3 py-2.5 rounded-lg text-gray-700 font-medium hover:bg-gray-100"><svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-brain-circuit text-purple-500"><path d="M12 5a3 3 0 1 0-5.993.25"/><path d="M12 5a3 3 0 1 1 5.993.25"/><path d="M15 13a3 3 0 1 0-5.993.25"/><path d="M15 13a3 3 0 1 1 5.993.25"/><path d="M9 13a3 3 0 1 1-5.993.25"/><path d="M6.007 13.25A3 3 0 1 0 9 13"/><path d="M12 21a3 3 0 1 0-5.993-.25"/><path d="M12 21a3 3 0 1 1 5.993.25"/><path d="M6.243 8.515A3 3 0 0 0 4.231 9.87a2.98 2.98 0 0 0-1.933 2.898"/><path d="M17.757 8.515A3 3 0 0 1 19.769 9.87a2.98 2.98 0 0 1 1.933 2.898"/><path d="M9.243 16.515A3 3 0 0 0 7.231 17.87a2.98 2.98 0 0 0-1.933 2.898"/><path d="M14.757 16.515A3 3 0 0 1 16.769 17.87a2.98 2.98 0 0 1 1.933 2.898"/><path d="M13.25 5.007A3 3 0 0 1 12 7a3 3 0 0 1-1.25-1.993"/><path d="M13.25 13.007A3 3 0 0 1 12 15a3 3 0 0 1-1.25-1.993"/><path d="M10.75 13.007A3 3 0 0 0 12 15a3 3 0 0 0 1.25-1.993"/><path d="M4.231 12.768A3 3 0 0 1 6 12a3 3 0 0 1 1.768.768"/><path d="M19.769 12.768A3 3 0 0 0 18 12a3 3 0 0 0-1.768.768"/><path d="M7.231 20.768A3 3 0 0 1 9 20a3 3 0 0 1 1.768.768"/><path d="M16.769 20.768A3 3 0 0 0 15 20a3 3 0 0 0-1.768.768"/></svg> Seguimiento TEA</a>
+                <a href="#" data-page="arthritis-screen" class="side-menu-item flex items-center gap-4 px-3 py-2.5 rounded-lg text-gray-700 font-medium hover:bg-gray-100"><svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-dna text-amber-500"><path d="M2 15c6.667-6 13.333 0 20-6"/><path d="M9 22c1.798-1.998 2.518-3.999 2-6-1.54-5.997-5.52-5.996-7 0-1.328 5.38.74 6 2 6"/><path d="M22 8c-6.667 6-13.333 0-20 6"/><path d="M15 2c-1.798 1.998-2.518 3.999-2 6 1.54 5.997 5.52 5.996 7 0 1.328-5.38-.74-6-2-6"/></svg> Control Artritis</a>
+                <a href="#" data-page="diabetes-screen" class="side-menu-item flex items-center gap-4 px-3 py-2.5 rounded-lg text-gray-700 font-medium hover:bg-gray-100"><svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-pipette text-emerald-500"><path d="m2 22 1-1h3l9-9"/><path d="M3 21v-3l9-9"/><path d="m15 6 3.4-3.4a2.1 2.1 0 1 1 3 3L18 9l.4.4c.9.9.9 2.5 0 3.4l-2.1 2.1c-.9.9-2.5.9-3.4 0L12.5 15l-1-1Z"/></svg> Control Diabetes</a>
+                <a href="#" data-page="agenda-screen" class="side-menu-item flex items-center gap-4 px-3 py-2.5 rounded-lg text-gray-700 font-medium hover:bg-gray-100"><svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-contact-2 text-gray-500"><path d="M16 18a4 4 0 0 0-8 0"/><circle cx="12" cy="11" r="3"/><rect width="18" height="18" x="3" y="4" rx="2"/><line x1="8" x2="8" y1="2"/><line x1="16" x2="16" y1="2"/></svg> Agenda</a>
+                <a href="#" data-page="bienestar-screen" class="side-menu-item flex items-center gap-4 px-3 py-2.5 rounded-lg text-gray-700 font-medium hover:bg-gray-100"><svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-hand-heart text-green-500"><path d="M11 14h2a2 2 0 1 0 0-4h-3c-.6 0-1.1.2-1.4.6L3 16"/><path d="m7 20 1.6-1.4c.3-.4.8-.6 1.4-.6h4c1.1 0 2.1-.4 2.8-1.2l4.6-4.4a2 2 0 0 0-2.7-2.9l-4.1 4-2.3 2.3A2 2 0 0 0 7 16.5V20"/><path d="M14 10V4.5a2.5 2.5 0 0 0-5 0V10"/></svg> Bienestar</a>
+                <div class="border-t my-2"></div>
+                <a href="#" class="flex items-center gap-4 px-3 py-2.5 rounded-lg text-gray-700 font-medium hover:bg-gray-100"><svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-bell text-gray-500"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg> Activar Notificaciones</a>
+                <a href="#" class="flex items-center gap-4 px-3 py-2.5 rounded-lg text-gray-700 font-medium hover:bg-gray-100"><svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-share-2 text-gray-500"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18"cy="19" r="3"/><line x1="8.59" x2="15.42" y1="13.51" y2="17.49"/><line x1="15.41" x2="8.59" y1="6.51" y2="10.49"/></svg> Compartir App</a>
+
+            </nav>
+            <div class="mt-auto">
+                <button id="logout-btn" class="w-full flex items-center justify-center gap-3 py-3 text-white font-semibold rounded-lg shadow-md bg-red-500 hover:bg-red-600">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-log-out"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" x2="9" y1="12" y2="12"/></svg>
+                    Cerrar Sesión
+                </button>
+            </div>
+        </div>
+
+        <!-- MODAL: AGREGAR MEDICAMENTO -->
+        <div id="med-modal" class="modal hidden absolute inset-0 bg-black/40 z-50 flex items-end justify-center">
+             <div class="bg-white rounded-t-2xl p-6 w-full max-w-md shadow-xl transition-transform duration-300 transform translate-y-full">
+                 <div class="flex justify-between items-center mb-2">
+                    <h2 class="text-xl font-bold text-gray-800">Agregar Medicamento</h2>
+                    <button id="cancel-med-modal" class="text-gray-500 hover:text-gray-800">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-x"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+                    </button>
+                 </div>
+                 <p class="text-gray-500 mb-6">Completa la información del medicamento</p>
+                 <form id="med-form" class="space-y-4">
+                     <div>
+                         <label class="text-sm font-medium text-gray-600">Nombre del Medicamento *</label>
+                         <input type="text" name="name" placeholder="Ej: Lisinopril" class="form-input" required>
+                     </div>
+                     <div>
+                         <label class="text-sm font-medium text-gray-600">Dosis *</label>
+                         <input type="text" name="dose" placeholder="Ej: 10mg" class="form-input" required>
+                     </div>
+                      <div>
+                         <label class="text-sm font-medium text-gray-600">Frecuencia *</label>
+                         <select name="frequency" class="form-input">
+                            <option>1 vez/día</option>
+                            <option>2 veces/día</option>
+                            <option>3 veces/día</option>
+                            <option>Cada 12 horas</option>
+                            <option>Cada 8 horas</option>
+                            <option>Cada 6 horas</option>
+                         </select>
+                     </div>
+                     <div>
+                         <label class="text-sm font-medium text-gray-600">Horario(s) *</label>
+                         <div id="times-container" class="space-y-2 mt-1">
+                            <!-- Los inputs de hora se agregarán aquí -->
+                         </div>
+                         <button type="button" id="add-time-btn" class="mt-2 flex items-center gap-1 text-sm font-semibold" style="color: #809bce;">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-plus-circle"><circle cx="12" cy="12" r="10"/><path d="M8 12h8"/><path d="M12 8v8"/></svg>
+                            Agregar Horario
+                         </button>
+                     </div>
+                     <div>
+                         <label class="text-sm font-medium text-gray-600">Notas (Opcional)</label>
+                         <input type="text" name="notes" placeholder="Ej: Tomar con comida" class="form-input">
+                     </div>
+                     <div class="flex items-center justify-between pt-4 gap-4">
+                         <button type="button" id="cancel-med-modal-2" class="w-full py-3 text-gray-700 font-semibold bg-gray-200 rounded-lg">Cancelar</button>
+                         <button type="submit" class="w-full py-3 text-white font-semibold rounded-lg shadow-md btn-gradient">Guardar</button>
+                     </div>
+                 </form>
+             </div>
+        </div>
+
+         <!-- MODAL: AGREGAR CITA -->
+        <div id="appointment-modal" class="modal hidden absolute inset-0 bg-black/40 z-50 flex items-end justify-center">
+             <div class="bg-white rounded-t-2xl p-6 w-full max-w-md shadow-xl transition-transform duration-300 transform translate-y-full">
+                 <div class="flex justify-between items-center mb-2">
+                    <h2 class="text-xl font-bold text-gray-800">Agregar Cita</h2>
+                    <button id="cancel-appointment-modal" class="text-gray-500 hover:text-gray-800">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-x"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+                    </button>
+                 </div>
+                 <p class="text-gray-500 mb-6">Completa la información de la cita médica</p>
+                 <form id="appointment-form" class="space-y-4">
+                     <div>
+                         <label class="text-sm font-medium text-gray-600">Nombre de la Cita *</label>
+                         <input type="text" name="reason" placeholder="Ej: Control Cardiología" class="form-input" required>
+                     </div>
+                     <div class="grid grid-cols-2 gap-4">
+                        <div>
+                            <label class="text-sm font-medium text-gray-600">Fecha *</label>
+                            <input type="date" name="date" class="form-input" required>
+                        </div>
+                        <div>
+                            <label class="text-sm font-medium text-gray-600">Hora *</label>
+                            <input type="time" name="time" class="form-input" required>
+                        </div>
+                     </div>
+                     <div>
+                         <label class="text-sm font-medium text-gray-600">Lugar *</label>
+                         <input type="text" name="location" placeholder="Ej: Hospital San José" class="form-input" required>
+                     </div>
+                      <div>
+                         <label class="text-sm font-medium text-gray-600">Profesional *</label>
+                         <input type="text" name="doctor" placeholder="Ej: Dr. García" class="form-input" required>
+                     </div>
+                     <div>
+                         <label class="text-sm font-medium text-gray-600">Acompañante (Opcional)</label>
+                         <input type="text" name="companion" placeholder="Ej: María Pérez" class="form-input">
+                     </div>
+                      <div class="flex justify-between items-center pt-2">
+                         <label class="text-sm font-medium text-gray-600">Activar recordatorios</label>
+                         <label class="relative inline-flex items-center cursor-pointer">
+                            <input type="checkbox" name="reminders" value="" class="sr-only peer" checked>
+                            <div class="w-11 h-6 bg-gray-200 rounded-full peer peer-focus:ring-4 peer-focus:ring-blue-300 peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-0.5 after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-blue-600"></div>
+                         </label>
+                     </div>
+                     <div class="flex items-center justify-between pt-4 gap-4">
+                         <button type="button" id="cancel-appointment-modal-2" class="w-full py-3 text-gray-700 font-semibold bg-gray-200 rounded-lg">Cancelar</button>
+                         <button type="submit" class="w-full py-3 text-white font-semibold rounded-lg shadow-md btn-gradient">Guardar</button>
+                     </div>
+                 </form>
+             </div>
+        </div>
+
+        <!-- MODAL: AGREGAR CONTACTO -->
+        <div id="contact-modal" class="modal hidden absolute inset-0 bg-black/40 z-50 flex items-end justify-center">
+             <div class="bg-white rounded-t-2xl p-6 w-full max-w-md shadow-xl transition-transform duration-300 transform translate-y-full">
+                 <div class="flex justify-between items-center mb-2">
+                    <h2 class="text-xl font-bold text-gray-800">Nuevo Contacto</h2>
+                    <button id="cancel-contact-modal" class="text-gray-500 hover:text-gray-800">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-x"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+                    </button>
+                 </div>
+                 <p class="text-gray-500 mb-6">Guarda contactos importantes de médicos y familiares.</p>
+                 <form id="contact-form" class="space-y-4">
+                     <div>
+                         <label class="text-sm font-medium text-gray-600">Nombre Completo *</label>
+                         <input type="text" name="name" placeholder="Ej: Dr. Juan Pérez" class="form-input" required>
+                     </div>
+                     <div>
+                         <label class="text-sm font-medium text-gray-600">Profesión/Parentesco *</label>
+                         <input type="text" name="role" placeholder="Ej: Nefrólogo, Hermano, Amigo" class="form-input" required>
+                     </div>
+                     <div>
+                         <label class="text-sm font-medium text-gray-600">Teléfono *</label>
+                         <input type="tel" name="phone" placeholder="Ej: 300 123 4567" class="form-input" required>
+                     </div>
+                     <div>
+                         <label class="text-sm font-medium text-gray-600">Notas adicionales</label>
+                         <textarea name="notes" placeholder="Ej: Hospital, horarios de atención, etc." class="form-input" rows="2"></textarea>
+                     </div>
+                     <div class="flex items-center justify-between pt-4 gap-4">
+                         <button type="button" id="cancel-contact-modal-2" class="w-full py-3 text-gray-700 font-semibold bg-gray-200 rounded-lg">Cancelar</button>
+                         <button type="submit" class="w-full py-3 text-white font-semibold rounded-lg shadow-md btn-gradient">Guardar</button>
+                     </div>
+                 </form>
+             </div>
+        </div>
+
+        <!-- MODAL: AGREGAR REGISTRO DIABETES -->
+        <div id="diabetes-modal" class="modal hidden absolute inset-0 bg-black/40 z-50 flex items-end justify-center">
+             <div class="bg-white rounded-t-2xl p-6 w-full max-w-md shadow-xl transition-transform duration-300 transform translate-y-full">
+                 <div class="flex justify-between items-center mb-2">
+                    <h2 class="text-xl font-bold text-gray-800">Nuevo Registro</h2>
+                    <button id="cancel-diabetes-modal" class="text-gray-500 hover:text-gray-800">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-x"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+                    </button>
+                 </div>
+                 <p class="text-gray-500 mb-6">Añade tu nivel de glucosa y medicación.</p>
+                 <form id="diabetes-form" class="space-y-4">
+                     <div>
+                         <label class="text-sm font-medium text-gray-600">Nivel de Glucosa (mg/dL) *</label>
+                         <input type="number" name="glucose" placeholder="Ej: 140" class="form-input" required>
+                     </div>
+                     <div>
+                         <label class="text-sm font-medium text-gray-600">Hemoglobina Glicosilada (HbA1c) %</label>
+                         <input type="number" step="0.1" name="hba1c" placeholder="Ej: 7.0" class="form-input">
+                     </div>
+                     <div>
+                         <label class="text-sm font-medium text-gray-600">Dosis de Insulina (unidades)</label>
+                         <input type="number" name="insulin" placeholder="Ej: 12" class="form-input">
+                     </div>
+                     <div>
+                         <label class="text-sm font-medium text-gray-600">Notas</label>
+                         <input type="text" name="notes" placeholder="Ej: En ayunas, después del almuerzo..." class="form-input">
+                     </div>
+                     <div class="flex items-center justify-between pt-4 gap-4">
+                         <button type="button" id="cancel-diabetes-modal-2" class="w-full py-3 text-gray-700 font-semibold bg-gray-200 rounded-lg">Cancelar</button>
+                         <button type="submit" class="w-full py-3 text-white font-semibold rounded-lg shadow-md btn-gradient">Guardar</button>
+                     </div>
+                 </form>
+             </div>
+        </div>
+
+         <!-- MODAL: AGREGAR REGISTRO ARTRITIS -->
+        <div id="arthritis-modal" class="modal hidden absolute inset-0 bg-black/40 z-50 flex items-end justify-center">
+             <div class="bg-white rounded-t-2xl p-6 w-full max-w-md shadow-xl transition-transform duration-300 transform translate-y-full overflow-y-auto max-h-[90vh]">
+                 <div class="flex justify-between items-center mb-2">
+                    <h2 class="text-xl font-bold text-gray-800">Nuevo Registro de Artritis</h2>
+                    <button id="cancel-arthritis-modal" class="text-gray-500 hover:text-gray-800">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-x"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+                    </button>
+                 </div>
+                 <p class="text-gray-500 mb-6">Registra tus síntomas y medicación diaria.</p>
+                 <form id="arthritis-form" class="space-y-4">
+                     <div>
+                         <label class="text-sm font-medium text-gray-600">Nivel de dolor actual (0-10)</label>
+                         <select name="painLevel" id="pain-level-select" class="form-input">
+                            <!-- Opciones generadas por JS -->
+                         </select>
+                     </div>
+                     <div class="grid grid-cols-2 gap-4">
+                        <label class="flex items-center space-x-2">
+                            <input type="checkbox" name="morningStiffness" class="rounded border-gray-400 text-blue-600 focus:ring-blue-500">
+                            <span>Rigidez matutina</span>
+                        </label>
+                        <label class="flex items-center space-x-2">
+                            <input type="checkbox" name="visibleSwelling" class="rounded border-gray-400 text-blue-600 focus:ring-blue-500">
+                            <span>Inflamación visible</span>
+                        </label>
+                     </div>
+                     <div>
+                         <label class="text-sm font-medium text-gray-600">Articulaciones afectadas</label>
+                         <div class="mt-2 grid grid-cols-2 gap-x-4 gap-y-3">
+                             ${['Manos', 'Muñecas', 'Codos', 'Hombros', 'Cuello', 'Espalda', 'Caderas', 'Rodillas', 'Tobillos', 'Pies'].map(joint => `
+                                <label class="flex items-center space-x-2">
+                                    <input type="checkbox" name="joints" value="${joint}" class="rounded border-gray-400 text-blue-600 focus:ring-blue-500">
+                                    <span>${joint}</span>
+                                </label>
+                             `).join('')}
+                         </div>
+                     </div>
+                      <div>
+                         <label class="text-sm font-medium text-gray-600">Limitación de movilidad</label>
+                         <select name="mobilityLimitation" id="mobility-level-select" class="form-input">
+                            <option value="Leve">Leve</option>
+                            <option value="Moderada">Moderada</option>
+                            <option value="Severa">Severa</option>
+                         </select>
+                     </div>
+                     <div>
+                        <label class="text-sm font-medium text-gray-600">Medicamentos tomados</label>
+                        <div class="relative mt-1">
+                            <input type="text" id="arthritis-med-input" placeholder="Nombre del medicamento" class="form-input pr-24">
+                            <button type="button" id="add-arthritis-med-btn" class="absolute right-1 top-1/2 -translate-y-1/2 font-semibold text-sm text-white px-3 py-1.5 rounded-md btn-gradient">+ Agregar</button>
+                        </div>
+                        <div id="arthritis-meds-container" class="mt-2 flex flex-wrap gap-2">
+                            <!-- Tags de medicamentos se agregarán aquí -->
+                        </div>
+                    </div>
+                     <div>
+                         <label class="text-sm font-medium text-gray-600">Notas adicionales</label>
+                         <textarea name="notes" placeholder="Observaciones, factores desencadenantes, etc." class="form-input" rows="2"></textarea>
+                     </div>
+
+                     <div class="flex items-center justify-between pt-4 gap-4">
+                         <button type="button" id="cancel-arthritis-modal-2" class="w-full py-3 text-gray-700 font-semibold bg-gray-200 rounded-lg">Cancelar</button>
+                         <button type="submit" class="w-full py-3 text-white font-semibold rounded-lg shadow-md btn-gradient">Guardar</button>
+                     </div>
+                 </form>
+             </div>
+        </div>
+
+        <!-- MODAL: AGREGAR REGISTRO TEA (Nuevo) -->
+        <div id="tea-modal" class="modal hidden absolute inset-0 bg-black/40 z-50 flex items-end justify-center">
+             <div class="bg-white rounded-t-2xl p-6 w-full max-w-md shadow-xl transition-transform duration-300 transform translate-y-full overflow-y-auto max-h-[90vh]">
+                 <div class="flex justify-between items-center mb-2">
+                    <h2 class="text-xl font-bold text-gray-800">Nuevo Registro Diario</h2>
+                    <button id="cancel-tea-modal" class="text-gray-500 hover:text-gray-800">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-x"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+                    </button>
+                 </div>
+                 <form id="tea-form" class="space-y-6">
+                    <!-- Estado de Ánimo y Emociones -->
+                    <div class="space-y-4 rounded-lg p-4 bg-gray-50">
+                        <h3 class="font-semibold text-gray-700">1. Estado de Ánimo y Emociones</h3>
+                        <div>
+                            <label class="text-sm font-medium text-gray-600">¿Cómo te sientes hoy?</label>
+                            <div class="mt-2 flex justify-around">
+                                ${['😠', '😟', '😐', '😊', '🤩'].map((emoji, index) => `
+                                    <div class="text-center">
+                                        <input type="radio" id="mood-${index}" name="mood" value="${emoji}" class="sr-only emoji-radio">
+                                        <label for="mood-${index}" class="text-4xl cursor-pointer p-2 rounded-lg border-2 border-transparent emoji-radio-label">${emoji}</label>
+                                    </div>
+                                `).join('')}
+                            </div>
+                        </div>
+                        <div>
+                            <label for="anxiety-level" class="text-sm font-medium text-gray-600">Nivel de Ansiedad (1-10)</label>
+                            <div class="flex items-center gap-2">
+                                <input type="range" id="anxiety-level" name="anxietyLevel" min="1" max="10" value="6" class="w-full h-2 bg-gray-200 rounded-lg appearance-none cursor-pointer">
+                                <span id="anxiety-level-value" class="font-bold text-blue-600 w-6 text-center">6</span>
+                            </div>
+                        </div>
+                        <div>
+                            <label class="text-sm font-medium text-gray-600">Notas sobre Emociones</label>
+                            <textarea name="emotionNotes" placeholder="Ej: Frustrado por la tarea de matemáticas..." class="form-input" rows="2"></textarea>
+                        </div>
+                    </div>
+
+                    <!-- Interacciones Sociales -->
+                    <div class="space-y-4 rounded-lg p-4 bg-gray-50">
+                        <h3 class="font-semibold text-gray-700">2. Interacciones Sociales</h3>
+                        <div>
+                            <label class="text-sm font-medium text-gray-600">Interacciones Sociales Hoy</label>
+                             <div class="mt-2 grid grid-cols-3 gap-2">
+                                ${['Positivas', 'Neutrales', 'Con Dificultad'].map((type, index) => `
+                                    <div>
+                                        <input type="checkbox" name="socialInteractions" value="${type}" id="social-${index}" class="sr-only btn-checkbox">
+                                        <label for="social-${index}" class="btn-checkbox-label text-sm">${type}</label>
+                                    </div>
+                                `).join('')}
+                             </div>
+                        </div>
+                        <div>
+                            <label class="text-sm font-medium text-gray-600">Notas Sociales</label>
+                            <textarea name="socialNotes" placeholder="Ej: Inició una conversación sobre videojuegos..." class="form-input" rows="2"></textarea>
+                        </div>
+                    </div>
+                    
+                    <!-- Sensibilidad Sensorial -->
+                    <div class="space-y-4 rounded-lg p-4 bg-gray-50">
+                        <h3 class="font-semibold text-gray-700">3. Sensibilidad Sensorial</h3>
+                        <div class="flex items-center justify-between">
+                             <label class="text-sm font-medium text-gray-600">¿Sobrecarga sensorial?</label>
+                             <div class="flex gap-2">
+                                <div>
+                                    <input type="radio" name="sensoryOverload" value="Sí" id="sensory-yes" class="sr-only btn-radio">
+                                    <label for="sensory-yes" class="btn-radio-label text-sm">Sí</label>
+                                </div>
+                                <div>
+                                    <input type="radio" name="sensoryOverload" value="No" id="sensory-no" class="sr-only btn-radio" checked>
+                                    <label for="sensory-no" class="btn-radio-label text-sm">No</label>
+                                </div>
+                             </div>
+                        </div>
+                        <div>
+                            <label class="text-sm font-medium text-gray-600">Disparadores Sensoriales Notados</label>
+                            <div class="mt-2 grid grid-cols-2 gap-2">
+                                ${['Ruidos fuertes', 'Luces brillantes', 'Multitudes', 'Texturas', 'Olores fuertes'].map((trigger, index) => `
+                                    <div>
+                                        <input type="checkbox" name="sensoryTriggers" value="${trigger}" id="trigger-${index}" class="sr-only btn-checkbox">
+                                        <label for="trigger-${index}" class="btn-checkbox-label text-sm">${trigger}</label>
+                                    </div>
+                                `).join('')}
+                            </div>
+                        </div>
+                         <div>
+                            <label class="text-sm font-medium text-gray-600">Notas Sensoriales</label>
+                            <textarea name="sensoryNotes" placeholder="Ej: Se tapó los oídos en el centro comercial." class="form-input" rows="2"></textarea>
+                        </div>
+                    </div>
+
+                    <!-- Rutinas y Flexibilidad -->
+                    <div class="space-y-4 rounded-lg p-4 bg-gray-50">
+                        <h3 class="font-semibold text-gray-700">4. Rutinas y Flexibilidad</h3>
+                        <div class="flex items-center justify-between">
+                             <label class="text-sm font-medium text-gray-600">¿Cambios en la rutina?</label>
+                             <div class="flex gap-2">
+                                <div>
+                                    <input type="radio" name="routineChange" value="Sí" id="routine-yes" class="sr-only btn-radio">
+                                    <label for="routine-yes" class="btn-radio-label text-sm">Sí</label>
+                                </div>
+                                 <div>
+                                    <input type="radio" name="routineChange" value="No" id="routine-no" class="sr-only btn-radio" checked>
+                                    <label for="routine-no" class="btn-radio-label text-sm">No</label>
+                                </div>
+                             </div>
+                        </div>
+                        <div>
+                             <label class="text-sm font-medium text-gray-600">¿Cómo se manejó el cambio?</label>
+                             <select name="changeHandling" class="form-input">
+                                <option>No aplica</option>
+                                <option>Muy bien</option>
+                                <option>Con algo de dificultad</option>
+                                <option>Generó mucho estrés</option>
+                             </select>
+                        </div>
+                        <div>
+                            <label class="text-sm font-medium text-gray-600">Notas sobre la Rutina</label>
+                            <textarea name="routineNotes" placeholder="Ej: La cita con el dentista fue cancelada." class="form-input" rows="2"></textarea>
+                        </div>
+                    </div>
+
+                     <!-- Alimentación y Sueño -->
+                    <div class="space-y-4 rounded-lg p-4 bg-gray-50">
+                        <h3 class="font-semibold text-gray-700">5. Alimentación y Sueño</h3>
+                        <div class="grid grid-cols-2 gap-4">
+                            <div>
+                                <label class="text-sm font-medium text-gray-600">Calidad del Sueño</label>
+                                <select name="sleepQuality" class="form-input">
+                                    <option>Excelente</option>
+                                    <option>Regular</option>
+                                    <option>Mala</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="text-sm font-medium text-gray-600">Horas de Sueño</label>
+                                <input type="number" name="sleepHours" class="form-input" placeholder="Ej: 8">
+                            </div>
+                        </div>
+                        <div>
+                             <label class="text-sm font-medium text-gray-600">Apetito Hoy</label>
+                             <select name="appetite" class="form-input">
+                                <option>Bueno</option>
+                                <option>Regular</option>
+                                <option>Bajo</option>
+                             </select>
+                        </div>
+                        <div>
+                            <label class="text-sm font-medium text-gray-600">Notas de Alimentación</label>
+                            <textarea name="foodNotes" placeholder="Ej: Solo quiso comer alimentos de color blanco." class="form-input" rows="2"></textarea>
+                        </div>
+                    </div>
+
+                    <!-- Comportamientos e Intereses -->
+                    <div class="space-y-4 rounded-lg p-4 bg-gray-50">
+                        <h3 class="font-semibold text-gray-700">6. Comportamientos e Intereses</h3>
+                        <div class="flex items-center justify-between">
+                            <label class="text-sm font-medium text-gray-600">¿Comportamientos repetitivos?</label>
+                            <div class="flex gap-2">
+                                <div>
+                                    <input type="radio" name="stimming" value="Sí" id="stimming-yes" class="sr-only btn-radio">
+                                    <label for="stimming-yes" class="btn-radio-label text-sm">Sí</label>
+                                </div>
+                                 <div>
+                                    <input type="radio" name="stimming" value="No" id="stimming-no" class="sr-only btn-radio" checked>
+                                    <label for="stimming-no" class="btn-radio-label text-sm">No</label>
+                                </div>
+                            </div>
+                        </div>
+                        <div>
+                            <label class="text-sm font-medium text-gray-600">Interés Especial del Día</label>
+                            <input type="text" name="specialInterest" placeholder="Ej: Planetas del sistema solar" class="form-input">
+                        </div>
+                    </div>
+
+                    <!-- Logros y Momentos Positivos -->
+                    <div class="space-y-2 rounded-lg p-4 bg-green-50 border border-green-200">
+                        <h3 class="font-semibold text-green-800">7. ¡Algo Genial que Pasó Hoy!</h3>
+                        <textarea name="positiveMoment" placeholder="Ej: Manejó muy bien la frustración..." class="form-input" rows="3"></textarea>
+                    </div>
+
+
+                     <div class="flex items-center justify-between pt-4 gap-4">
+                         <button type="button" id="cancel-tea-modal-2" class="w-full py-3 text-gray-700 font-semibold bg-gray-200 rounded-lg">Cancelar</button>
+                         <button type="submit" class="w-full py-3 text-white font-semibold rounded-lg shadow-md btn-gradient">Guardar Registro</button>
+                     </div>
+                 </form>
+             </div>
+        </div>
+
+
+        <!-- MODAL: AGREGAR REGISTRO BCM -->
+        <div id="bcm-modal" class="modal hidden absolute inset-0 bg-black/40 z-50 flex items-end justify-center">
+             <div class="bg-white rounded-t-2xl p-6 w-full max-w-md shadow-xl transition-transform duration-300 transform translate-y-full">
+                 <div class="flex justify-between items-center mb-2">
+                    <h2 class="text-xl font-bold text-gray-800">Nuevo Registro BCM</h2>
+                    <button id="cancel-bcm-modal" class="text-gray-500 hover:text-gray-800">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-x"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+                    </button>
+                 </div>
+                 <p class="text-gray-500 mb-6">Añade tu peso actual o un nuevo consumo de líquido.</p>
+                 <form id="bcm-form" class="space-y-4">
+                     <div>
+                         <label class="text-sm font-medium text-gray-600">Peso Actual (Kg)</label>
+                         <input type="number" step="0.1" name="pesoActual" placeholder="Ej: 70.5" class="form-input">
+                     </div>
+                     <div>
+                         <label class="text-sm font-medium text-gray-600">Líquido Consumido (ml)</label>
+                         <input type="number" name="liquido" placeholder="Ej: 250" class="form-input">
+                     </div>
+                     <div class="flex items-center justify-between pt-4 gap-4">
+                         <button type="button" id="cancel-bcm-modal-2" class="w-full py-3 text-gray-700 font-semibold bg-gray-200 rounded-lg">Cancelar</button>
+                         <button type="submit" class="w-full py-3 text-white font-semibold rounded-lg shadow-md btn-gradient">Guardar Registro</button>
+                     </div>
+                 </form>
+             </div>
+        </div>
+
+
+         <!-- Toast de Notificación -->
+        <div id="notification-toast" class="notification-toast hidden absolute top-5 right-5 left-5 bg-white p-4 rounded-xl shadow-lg border border-blue-200 z-50">
+            <div class="flex items-start gap-3">
+                <div class="bg-blue-100 text-blue-600 p-2 rounded-lg mt-1">
+                     <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-bell-ring"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/><path d="M4 2C2.8 3.7 2 5.7 2 8"/><path d="M22 8c0-2.3-.8-4.3-2-6"/></svg>
+                </div>
+                <div>
+                     <h3 id="toast-title" class="font-bold text-gray-800">¡Hora del medicamento!</h3>
+                     <p id="toast-body" class="text-gray-600">Es hora de tomar tu Lisinopril (10mg).</p>
+                </div>
+                <button id="close-toast" class="ml-auto text-gray-400 hover:text-gray-700">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-x"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+                </button>
+            </div>
+        </div>
+
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            // --- FUNCIONES AUXILIARES ---
+            const getFutureDateTime = (days, hours, minutes) => {
+                const date = new Date();
+                date.setDate(date.getDate() + days);
+                date.setHours(hours);
+                date.setMinutes(minutes);
+                date.setSeconds(0);
+                return date.toISOString().slice(0, 16);
+            };
+            const getPastDateTime = (days, hours, minutes) => {
+                const date = new Date();
+                date.setDate(date.getDate() - days);
+                date.setHours(hours);
+                date.setMinutes(minutes);
+                return date.toISOString().slice(0, 16);
+            };
+
+            // --- ESTADO Y DATOS DE LA APLICACIÓN ---
+            let state = {
+                currentPage: 'login-screen',
+                medications: [],
+                appointments: [],
+                contacts: [],
+                diabetesRecords: [],
+                arthritisRecords: [],
+                teaRecords: [], // Nuevo estado para TEA
+                bcm: {
+                    records: [],
+                    pesoSeco: null,
+                    pesoActual: null,
+                    limiteDiario: null,
+                    citasPesoSeco: []
+                }
+            };
+
+            // --- SELECTORES DE ELEMENTOS DEL DOM ---
+            const pages = document.querySelectorAll('.page');
+            const sideMenu = document.getElementById('side-menu');
+            const menuOverlay = document.getElementById('menu-overlay');
+            const closeMenuBtn = document.getElementById('close-menu-btn');
+            const sideMenuItems = document.querySelectorAll('.side-menu-item');
+            const appContent = document.getElementById('app-content');
+            const bottomNavContainer = document.getElementById('bottom-nav-container');
+
+            // --- DECLARACIÓN DE FUNCIONES ---
+
+            const updateNav = (currentPageId) => {
+                const navDestinations = ['summary', 'meds', 'appointments', 'agenda', 'diabetes', 'arthritis', 'tea', 'bienestar', 'conditions', 'bcm'];
+                navDestinations.forEach(dest => {
+                    const navElement = document.getElementById(`bottom-nav-${dest}`);
+                    if(navElement) {
+                        navElement.innerHTML = bottomNavContainer.innerHTML;
+                        const navItems = navElement.querySelectorAll('.nav-item');
+                        navItems.forEach(item => {
+                             item.classList.remove('active');
+                            if(item.dataset.page === currentPageId) {
+                                item.classList.add('active');
+                            }
+                            if(item.dataset.page) {
+                                if (item.dataset.page === 'menu-screen') {
+                                    item.addEventListener('click', toggleMenu);
+                                } else {
+                                    item.addEventListener('click', () => navigateTo(item.dataset.page));
+                                }
+                            }
+                        });
+                    }
+                });
+            };
+            
+            const renderAll = () => {
+                if(state.currentPage !== 'login-screen' && state.currentPage !== 'create-user-screen') {
+                    renderMedsList();
+                    renderAppointmentsList();
+                    renderAgendaScreen();
+                    renderDiabetesScreen();
+                    renderArthritisScreen();
+                    renderTeaScreen();
+                    renderBienestarScreen();
+                    renderBcmScreen();
+                    renderSummary();
+                }
+            };
+            
+            const initApp = () => {
+                renderAll();
+                // Comprueba recordatorios cada minuto
+                setInterval(checkReminders, 60000);
+                // Actualiza el resumen cada minuto
+                setInterval(renderSummary, 60000);
+            };
+
+            const navigateTo = (pageId) => {
+                pages.forEach(page => page.classList.add('hidden'));
+                const targetPage = document.getElementById(pageId);
+                
+                if (!targetPage) {
+                    console.error(`Navigation error: Page with ID "${pageId}" not found.`);
+                    return;
+                }
+                targetPage.classList.remove('hidden');
+
+                const isAuthPage = pageId === 'login-screen' || pageId === 'create-user-screen';
+                
+                if(!isAuthPage){
+                    updateNav(pageId);
+                }
+                
+                if (sideMenu.classList.contains('open')) {
+                    toggleMenu();
+                }
+                
+                state.currentPage = pageId;
+                window.scrollTo(0, 0);
+            };
+
+            const toggleMenu = () => {
+                sideMenu.classList.toggle('open');
+                if (sideMenu.classList.contains('open')) {
+                    menuOverlay.classList.remove('hidden');
+                    menuOverlay.style.opacity = '1';
+                } else {
+                    menuOverlay.style.opacity = '0';
+                    setTimeout(() => menuOverlay.classList.add('hidden'), 300);
+                }
+            };
+            
+            const handleLogin = () => {
+                navigateTo('summary-screen');
+                initApp();
+            };
+
+            // --- RENDER FUNCTIONS (ALL DECLARED BEFORE USE) ---
+
+            const renderMedsList = () => {
+                const content = document.getElementById('meds-content');
+                const headerAddBtn = document.getElementById('add-med-btn-header');
+
+                if (state.medications.length === 0) {
+                    headerAddBtn.classList.add('hidden');
+                    content.innerHTML = `
+                        <div class="text-center mt-16 flex flex-col items-center">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-pill text-gray-400 mb-4"><path d="m10.5 20.5 10-10a4.95 4.95 0 1 0-7-7l-10 10a4.95 4.95 0 1 0 7 7Z"/><path d="m8.5 8.5 7 7"/></svg>
+                            <h2 class="text-xl font-bold text-gray-700">Aún no tienes medicamentos guardados</h2>
+                            <p class="text-gray-500 mt-2 max-w-xs mx-auto">Comienza agregando tus medicamentos para recibir recordatorios y llevar un mejor control.</p>
+                            <button id="add-med-btn-empty" class="mt-6 flex items-center gap-2 px-6 py-3 text-white font-semibold rounded-lg shadow-md btn-gradient">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-plus"><path d="M5 12h14"/><path d="M12 5v14"/></svg>
+                                Agregar Medicamento
+                            </button>
+                        </div>
+                    `;
+                    document.getElementById('add-med-btn-empty').addEventListener('click', openMedModal);
+                } else {
+                    headerAddBtn.classList.remove('hidden');
+                    content.innerHTML = state.medications.map(med => `
+                        <div class="bg-white p-4 rounded-2xl shadow-sm mb-4">
+                            <div class="flex justify-between items-start">
+                                <div>
+                                    <h3 class="text-lg font-bold text-gray-800">${med.name}</h3>
+                                    <p class="text-gray-500">${med.dose} • ${med.frequency}</p>
+                                </div>
+                                <div class="flex items-center gap-3 text-gray-500">
+                                    <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-square-pen"><path d="M12 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.375 2.625a2.121 2.121 0 1 1 3 3L12 15l-4 1 1-4Z"/></svg>
+                                    <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-trash-2 text-red-500"><path d="M3 6h18"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><line x1="10" x2="10" y1="11" y2="17"/><line x1="14" x2="14" y1="11" y2="17"/></svg>
+                                </div>
+                            </div>
+                            <div class="flex items-center justify-between mt-4">
+                                <div class="flex items-center gap-2">
+                                    <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-clock text-gray-500"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+                                    <div class="flex gap-2 flex-wrap">
+                                        ${med.times.map(time => `<span class="bg-gray-100 text-gray-700 font-medium px-3 py-1 rounded-md text-sm">${time}</span>`).join('')}
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="flex justify-between items-center mt-4 pt-4 border-t border-gray-100">
+                                 <div class="flex items-center gap-2 text-gray-600 font-medium">
+                                    <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-bell"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>
+                                    Recordatorios
+                                 </div>
+                                 <label class="relative inline-flex items-center cursor-pointer">
+                                    <input type="checkbox" value="" class="sr-only peer" ${med.reminders ? 'checked' : ''}>
+                                    <div class="w-11 h-6 bg-gray-200 rounded-full peer peer-focus:ring-4 peer-focus:ring-blue-300 peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-0.5 after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-blue-600"></div>
+                                 </label>
+                            </div>
+                        </div>
+                    `).join('');
+                }
+                document.getElementById('meds-count').textContent = `${state.medications.length} activos`;
+            };
+
+            const renderAppointmentsList = () => {
+                const content = document.getElementById('appointments-content');
+                const headerAddBtn = document.getElementById('add-appointment-btn-header');
+                const now = new Date();
+
+                if (state.appointments.length === 0) {
+                    headerAddBtn.classList.add('hidden');
+                    content.innerHTML = `
+                        <div class="text-center mt-16 flex flex-col items-center">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-calendar-x-2 text-gray-400 mb-4"><path d="M21 13V6a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h8"/><path d="M8 2v4"/><path d="M16 2v4"/><path d="M3 10h18"/><path d="m17 17 5 5"/><path d="m22 17-5 5"/></svg>
+                            <h2 class="text-xl font-bold text-gray-700">Aún no tienes citas programadas</h2>
+                            <p class="text-gray-500 mt-2 max-w-xs mx-auto">Comienza agregando tus citas médicas para recibir recordatorios oportunos.</p>
+                            <button id="add-appointment-btn-empty" class="mt-6 flex items-center gap-2 px-6 py-3 text-white font-semibold rounded-lg shadow-md btn-gradient">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-plus"><path d="M5 12h14"/><path d="M12 5v14"/></svg>
+                                Agregar Cita
+                            </button>
+                        </div>
+                    `;
+                    document.getElementById('add-appointment-btn-empty').addEventListener('click', openAppointmentModal);
+                } else {
+                    headerAddBtn.classList.remove('hidden');
+                    const upcoming = state.appointments.filter(a => new Date(a.datetime) >= now).sort((a,b) => new Date(a.datetime) - new Date(b.datetime));
+                    const past = state.appointments.filter(a => new Date(a.datetime) < now).sort((a,b) => new Date(b.datetime) - new Date(a.datetime));
+
+                    content.innerHTML = `
+                        <h2 class="text-lg font-semibold text-gray-700 mt-2 mb-2">Próximas Citas</h2>
+                        ${upcoming.length > 0 ? upcoming.map(renderAppointmentCard).join('') : '<p class="text-gray-500 text-center py-4 bg-white rounded-xl">No hay citas próximas.</p>'}
+                        <h2 class="text-lg font-semibold text-gray-700 mt-6 mb-2">Citas Pasadas</h2>
+                        ${past.length > 0 ? past.map(renderAppointmentCard).join('') : '<p class="text-gray-500 text-center py-4 bg-white rounded-xl">No hay citas pasadas.</p>'}
+                    `;
+                }
+                 document.getElementById('appointments-count').textContent = `${state.appointments.filter(a => new Date(a.datetime) >= now).length} próximas`;
+            }
+
+            const renderAppointmentCard = (appointment) => {
+                const date = new Date(appointment.datetime);
+                const isPast = date < new Date();
+                return `
+                    <div class="bg-white p-4 rounded-2xl shadow-sm mb-3 ${isPast ? 'opacity-60' : ''}">
+                         <div class="flex items-center gap-4">
+                             <div class="flex flex-col items-center justify-center bg-cyan-100 text-cyan-700 font-bold w-16 h-16 rounded-xl">
+                                 <span class="text-sm -mb-1">${date.toLocaleString('es-ES', { month: 'short' })}</span>
+                                 <span class="text-3xl">${date.getDate()}</span>
+                             </div>
+                             <div>
+                                <h3 class="font-bold text-gray-800">${appointment.reason}</h3>
+                                <p class="text-sm text-gray-500">${appointment.doctor}</p>
+                                <p class="text-sm text-cyan-600 font-semibold mt-1">${date.toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit' })}</p>
+                             </div>
+                         </div>
+                    </div>
+                `;
+            }
+
+            const renderAgendaScreen = () => {
+                const content = document.getElementById('agenda-content');
+                
+                if(state.contacts.length === 0) {
+                    content.innerHTML = `
+                        <div class="text-center mt-16 flex flex-col items-center">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-users-round text-gray-400 mb-4"><path d="M18 21a8 8 0 0 0-12 0"/><circle cx="12" cy="11" r="4"/><path d="M6 21a2 2 0 0 1-2-2v-1a4 4 0 0 1 4-4h4a4 4 0 0 1 4 4v1a2 2 0 0 1-2 2Z"/></svg>
+                            <h2 class="text-xl font-bold text-gray-700">Aún no tienes contactos guardados</h2>
+                            <p class="text-gray-500 mt-2 max-w-xs mx-auto">Agrega médicos, familiares y contactos importantes.</p>
+                            <button id="add-contact-btn-empty" class="mt-6 flex items-center gap-2 px-6 py-3 text-white font-semibold rounded-lg shadow-md btn-gradient">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-plus"><path d="M5 12h14"/><path d="M12 5v14"/></svg>
+                                Agregar Primer Contacto
+                            </button>
+                        </div>
+                    `;
+                    document.getElementById('add-contact-btn-empty').addEventListener('click', openContactModal);
+                } else {
+                    content.innerHTML = `
+                        <button id="add-contact-btn-header" class="w-full flex items-center justify-center gap-2 py-3 text-white font-semibold rounded-lg shadow-md btn-gradient mb-4">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-plus"><path d="M5 12h14"/><path d="M12 5v14"/></svg>
+                            Agregar Contacto
+                        </button>
+                        <div class="space-y-3">
+                            ${state.contacts.map(contact => `
+                                <div class="bg-white p-4 rounded-xl shadow-sm">
+                                    <div class="flex items-start gap-3">
+                                        <div class="w-10 h-10 rounded-full bg-gray-100 flex items-center justify-center text-gray-500 font-bold">
+                                            ${contact.name.charAt(0)}
+                                        </div>
+                                        <div>
+                                            <h3 class="font-bold text-gray-800">${contact.name}</h3>
+                                            <p class="text-sm text-gray-500">${contact.role}</p>
+                                        </div>
+                                    </div>
+                                    <div class="mt-3 flex justify-between items-center">
+                                        <a href="tel:${contact.phone}" class="text-gray-700 font-semibold">${contact.phone}</a>
+                                        <div class="flex items-center gap-3">
+                                            <a href="tel:${contact.phone}" class="text-gray-400 hover:text-blue-600"><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-phone"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg></a>
+                                            <a href="sms:${contact.phone}" class="text-gray-400 hover:text-blue-600"><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-message-square-text"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/><path d="M13 8H7"/><path d="M17 12H7"/></svg></a>
+                                        </div>
+                                    </div>
+                                    ${contact.notes ? `<div class="text-xs text-gray-600 mt-2 bg-gray-50 p-2 rounded-md"><b>Notas:</b> ${contact.notes}</div>` : ''}
+                                    <div class="flex items-center gap-2 mt-3 pt-3 border-t border-gray-100">
+                                        <button class="flex-1 text-sm py-2 bg-gray-100 rounded-lg font-semibold text-gray-700">Editar</button>
+                                        <button class="flex-1 text-sm py-2 bg-red-100 rounded-lg font-semibold text-red-600">Eliminar</button>
+                                    </div>
+                                </div>
+                            `).join('')}
+                        </div>
+                    `;
+                     document.getElementById('add-contact-btn-header').addEventListener('click', openContactModal);
+                }
+            };
+
+            const renderDiabetesScreen = () => {
+                const content = document.getElementById('diabetes-content');
+
+                if (state.diabetesRecords.length === 0) {
+                    content.innerHTML = `
+                        <div class="text-center mt-16 flex flex-col items-center">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-activity text-gray-400 mb-4"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>
+                            <h2 class="text-xl font-bold text-gray-700">Comienza tu control de diabetes</h2>
+                            <p class="text-gray-500 mt-2 max-w-xs mx-auto">Registra tus niveles de glucosa y medicación.</p>
+                            <button id="add-diabetes-btn-empty" class="mt-6 flex items-center gap-2 px-6 py-3 text-white font-semibold rounded-lg shadow-md btn-gradient">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-plus"><path d="M5 12h14"/><path d="M12 5v14"/></svg>
+                                Primer Registro
+                            </button>
+                        </div>
+                    `;
+                    document.getElementById('add-diabetes-btn-empty').addEventListener('click', openDiabetesModal);
+                } else {
+                    content.innerHTML = `
+                        <button id="add-diabetes-btn-header" class="w-full flex items-center justify-center gap-2 py-3 text-white font-semibold rounded-lg shadow-md btn-gradient mb-4">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-plus"><path d="M5 12h14"/><path d="M12 5v14"/></svg>
+                            Nuevo Registro
+                        </button>
+                        <div class="space-y-3">
+                            ${state.diabetesRecords.map(rec => {
+                                const date = new Date(rec.datetime);
+                                const status = getGlucoseStatus(rec.glucose);
+                                return `
+                                <div class="bg-white p-4 rounded-xl shadow-sm">
+                                    <div class="flex justify-between items-start mb-2">
+                                        <p class="text-2xl font-bold text-gray-800">${rec.glucose} mg/dL</p>
+                                        <span class="text-xs font-semibold px-2 py-1 rounded-full ${status.classes}">${status.text}</span>
+                                    </div>
+                                    <div class="text-sm text-gray-500 space-y-1">
+                                        <p><strong>Fecha:</strong> ${date.toLocaleDateString('es-ES')}</p>
+                                        <p><strong>Hora:</strong> ${date.toLocaleTimeString('es-ES', {hour: '2-digit', minute: '2-digit'})}</p>
+                                        ${rec.hba1c ? `<p><strong>HbA1c:</strong> ${rec.hba1c}%</p>` : ''}
+                                        ${rec.insulin ? `<p><strong>Insulina:</strong> ${rec.insulin} unidades</p>` : ''}
+                                        ${rec.notes ? `<p><strong>Notas:</strong> ${rec.notes}</p>` : ''}
+                                    </div>
+                                    <div class="flex items-center gap-2 mt-4 pt-3 border-t border-gray-100">
+                                        <button class="flex-1 text-sm py-2 bg-gray-100 rounded-lg font-semibold text-gray-700">Editar</button>
+                                        <button class="flex-1 text-sm py-2 bg-red-100 rounded-lg font-semibold text-red-600">Eliminar</button>
+                                    </div>
+                                </div>
+                                `
+                            }).join('')}
+                        </div>
+                    `;
+                    document.getElementById('add-diabetes-btn-header').addEventListener('click', openDiabetesModal);
+                }
+            };
+            
+            const getGlucoseStatus = (level) => {
+                if (level < 70) return { text: 'Bajo', classes: 'bg-blue-100 text-blue-800' };
+                if (level <= 140) return { text: 'Normal', classes: 'bg-green-100 text-green-800' };
+                return { text: 'Alto', classes: 'bg-red-100 text-red-800' };
+            };
+
+             const renderArthritisScreen = () => {
+                const content = document.getElementById('arthritis-content');
+
+                if (state.arthritisRecords.length === 0) {
+                    content.innerHTML = `
+                        <div class="text-center mt-16 flex flex-col items-center">
+                           <svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-activity text-gray-400 mb-4"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>
+                            <h2 class="text-xl font-bold text-gray-700">Comienza tu seguimiento de artritis</h2>
+                            <p class="text-gray-500 mt-2 max-w-xs mx-auto">Registra tus síntomas y medicación diaria.</p>
+                            <button id="add-arthritis-btn-empty" class="mt-6 flex items-center gap-2 px-6 py-3 text-white font-semibold rounded-lg shadow-md btn-gradient">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-plus"><path d="M5 12h14"/><path d="M12 5v14"/></svg>
+                                Primer Registro
+                            </button>
+                        </div>
+                    `;
+                    document.getElementById('add-arthritis-btn-empty').addEventListener('click', openArthritisModal);
+                } else {
+                     content.innerHTML = `
+                        <button id="add-arthritis-btn-header" class="w-full flex items-center justify-center gap-2 py-3 text-white font-semibold rounded-lg shadow-md btn-gradient mb-4">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-plus"><path d="M5 12h14"/><path d="M12 5v14"/></svg>
+                            Nuevo Registro
+                        </button>
+                        <div class="space-y-3">
+                            ${state.arthritisRecords.map(rec => {
+                                const date = new Date(rec.datetime);
+                                const pain = getPainInfo(rec.painLevel);
+                                const mobility = getMobilityInfo(rec.mobilityLimitation);
+                                return `
+                                <div class="bg-white p-4 rounded-xl shadow-sm">
+                                    <div class="flex justify-between items-center mb-3">
+                                        <p class="font-bold text-gray-800">${date.toLocaleDateString('es-ES', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' })}</p>
+                                        <div class="flex gap-2">
+                                            <span class="text-xs font-semibold px-2 py-1 rounded-full" style="background-color: ${pain.color}; color: ${pain.textColor}">${pain.text}</span>
+                                            <span class="text-xs font-semibold px-2 py-1 rounded-full" style="background-color: ${mobility.color}; color: ${mobility.textColor}">${rec.mobilityLimitation}</span>
+                                        </div>
+                                    </div>
+                                    <div class="text-sm text-gray-600 space-y-2">
+                                        <div class="grid grid-cols-2 gap-2">
+                                            <p><strong>Rigidez matutina:</strong> ${rec.morningStiffness ? 'Sí' : 'No'}</p>
+                                            <p><strong>Inflamación:</strong> ${rec.visibleSwelling ? 'Sí' : 'No'}</p>
+                                        </div>
+                                        ${rec.joints.length > 0 ? `<div><strong>Articulaciones:</strong><div class="flex flex-wrap gap-2 mt-1">${rec.joints.map(j => `<span class="bg-gray-100 text-gray-700 text-xs px-2 py-1 rounded-full">${j}</span>`).join('')}</div></div>` : ''}
+                                        ${rec.meds.length > 0 ? `<div><strong>Medicamentos:</strong><div class="flex flex-wrap gap-2 mt-1">${rec.meds.map(m => `<span class="bg-blue-100 text-blue-700 text-xs px-2 py-1 rounded-full">${m}</span>`).join('')}</div></div>` : ''}
+                                        ${rec.notes ? `<p class="pt-2"><strong>Notas:</strong> ${rec.notes}</p>` : ''}
+                                    </div>
+                                    <div class="flex items-center gap-2 mt-4 pt-3 border-t border-gray-100">
+                                        <button class="flex-1 text-sm py-2 bg-gray-100 rounded-lg font-semibold text-gray-700">Editar</button>
+                                        <button class="flex-1 text-sm py-2 bg-red-100 rounded-lg font-semibold text-red-600">Eliminar</button>
+                                    </div>
+                                </div>
+                                `
+                            }).join('')}
+                        </div>
+                    `;
+                    document.getElementById('add-arthritis-btn-header').addEventListener('click', openArthritisModal);
+                }
+            };
+
+            const getPainInfo = (level) => {
+                const value = parseInt(level);
+                const colors = ['#d6eadf', '#dff0d8', '#ecf3d4', '#fae8b0', '#f9e0a2', '#f7d894', '#f5cf86', '#f2c678', '#f0bd6a', '#eeb55c', '#eac4d5'];
+                const textColor = (value < 4) ? '#3c763d' : (value < 8) ? '#8a6d3b' : '#a94442';
+                const textLevels = ["Sin dolor", "Leve", "Leve", "Leve", "Moderado", "Moderado", "Moderado", "Moderado", "Severo", "Severo", "Severo"];
+                return {
+                    text: `${textLevels[value]} (${value}/10)`,
+                    color: colors[value],
+                    textColor: textColor
+                };
+            };
+            
+            const getMobilityInfo = (level) => {
+                 const colors = {
+                    'Leve': { color: '#d6eadf', textColor: '#3c763d'},
+                    'Moderada': { color: '#fae8b0', textColor: '#8a6d3b'},
+                    'Severa': { color: '#eac4d5', textColor: '#a94442'}
+                };
+                return colors[level];
+            };
+            
+            const renderTeaScreen = () => {
+                const content = document.getElementById('tea-content');
+
+                if (state.teaRecords.length === 0) {
+                    content.innerHTML = `
+                        <div class="text-center mt-16 flex flex-col items-center">
+                           <svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-puzzle text-gray-400 mb-4"><path d="M19.435 7.49a2.338 2.338 0 0 0-2.338-2.338H14.41a2.34 2.34 0 1 0-4.68 0H7.043a2.34 2.34 0 0 0 0 4.68h2.684a2.34 2.34 0 1 1 0 4.68H7.043a2.34 2.34 0 1 0 0 4.68h2.684a2.34 2.34 0 1 0 4.68 0h2.684a2.34 2.34 0 1 0 0-4.68h-2.684a2.34 2.34 0 1 1 0-4.68h2.684a2.338 2.338 0 0 0 2.338-2.338Z"/></svg>
+                            <h2 class="text-xl font-bold text-gray-700">Comienza tu seguimiento diario</h2>
+                            <p class="text-gray-500 mt-2 max-w-xs mx-auto">Registra estados de ánimo, interacciones y rutinas para un mejor entendimiento.</p>
+                            <button id="add-tea-btn-empty" class="mt-6 flex items-center gap-2 px-6 py-3 text-white font-semibold rounded-lg shadow-md btn-gradient">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-plus"><path d="M5 12h14"/><path d="M12 5v14"/></svg>
+                                Primer Registro
+                            </button>
+                        </div>
+                    `;
+                    document.getElementById('add-tea-btn-empty').addEventListener('click', openTeaModal);
+                } else {
+                     content.innerHTML = `
+                        <button id="add-tea-btn-header" class="w-full flex items-center justify-center gap-2 py-3 text-white font-semibold rounded-lg shadow-md btn-gradient mb-4">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-plus"><path d="M5 12h14"/><path d="M12 5v14"/></svg>
+                            Nuevo Registro Diario
+                        </button>
+                        <div class="space-y-3">
+                           ${state.teaRecords.map(rec => {
+                                const date = new Date(rec.datetime);
+                                return `
+                                <div class="bg-white p-4 rounded-xl shadow-sm">
+                                    <div class="flex justify-between items-center mb-3">
+                                        <p class="font-bold text-gray-800">${date.toLocaleDateString('es-ES', { weekday: 'long', day: 'numeric', month: 'long' })}</p>
+                                        <span class="text-3xl">${rec.mood || ''}</span>
+                                    </div>
+                                    <div class="space-y-3 text-sm">
+                                        ${rec.positiveMoment ? `<div class="bg-green-50 text-green-800 p-3 rounded-lg"><strong>✨ Logro del día:</strong> ${rec.positiveMoment}</div>` : ''}
+                                        <div><strong>Emociones:</strong> Ansiedad nivel ${rec.anxietyLevel}/10. ${rec.emotionNotes}</div>
+                                        <div><strong>Interacciones:</strong> ${rec.socialInteractions.join(', ') || 'Ninguna'}. ${rec.socialNotes}</div>
+                                        <div><strong>Sensorial:</strong> Sobrecarga: ${rec.sensoryOverload}. ${rec.sensoryTriggers.length > 0 ? `Disparadores: ${rec.sensoryTriggers.join(', ')}.` : ''} ${rec.sensoryNotes}</div>
+                                        <div><strong>Rutina:</strong> Cambio: ${rec.routineChange}. Manejo: ${rec.changeHandling}. ${rec.routineNotes}</div>
+                                        <div><strong>Descanso y Comida:</strong> Sueño ${rec.sleepQuality} (${rec.sleepHours}h). Apetito ${rec.appetite}. ${rec.foodNotes}</div>
+                                        <div><strong>Intereses:</strong> Comportamientos repetitivos: ${rec.stimming}. Interés especial: ${rec.specialInterest}.</div>
+                                    </div>
+                                     <div class="flex items-center gap-2 mt-4 pt-3 border-t border-gray-100">
+                                        <button class="flex-1 text-sm py-2 bg-gray-100 rounded-lg font-semibold text-gray-700">Editar</button>
+                                        <button class="flex-1 text-sm py-2 bg-red-100 rounded-lg font-semibold text-red-600">Eliminar</button>
+                                    </div>
+                                </div>
+                                `
+                           }).join('')}
+                        </div>
+                     `;
+                    document.getElementById('add-tea-btn-header').addEventListener('click', openTeaModal);
+                }
+            };
+
+            const renderBienestarScreen = () => {
+                const content = document.getElementById('bienestar-content');
+                const wellnessData = [
+                    { 
+                        title: 'Cuidados para Hipertensión', 
+                        icon: '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-heart-pulse text-red-500"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/><path d="M3.22 12H9.5l.7-1 2.1 4.3 2.1-4.3.7 1h6.28"/></svg>',
+                        items: [
+                            { title: 'Alimentación', text: 'Reduce el consumo de sal (menos de 2.3g por día)\nAumenta el consumo de frutas y verduras\nLimita el alcohol y cafeína\nEvita alimentos procesados y enlatados\nPrefiere carnes magras y pescado' },
+                            { title: 'Ejercicio', text: 'Camina al menos 30 minutos diarios\nPractica ejercicios aeróbicos moderados\nEvita ejercicios de alta intensidad sin supervisión\nIncluye ejercicios de relajación como yoga\nMantén un peso saludable' },
+                            { title: 'Monitoreo', text: 'Mide tu presión arterial regularmente\nLleva un registro de tus lecturas\nToma tus medicamentos como fueron prescritos\nControla tu peso semanalmente\nAsiste a citas médicas regulares' }
+                        ]
+                    },
+                    { 
+                        title: 'Cuidados para Enfermedad Renal', 
+                        icon: '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-droplets text-sky-500"><path d="M7 16.3c2.2 0 4-1.83 4-4.05 0-1.16-.57-2.26-1.7-3.02C8.23 8.5 8 7.2 8 6c0-2.2 1.8-4 4-4s4 1.8 4 4c0 1.2-.23 2.5-1.3 3.23-.95.64-1.7 1.86-1.7 3.02 0 2.23 1.8 4.05 4 4.05"/><path d="M12 22s7-4 7-10c0-3.87-3.13-7-7-7s-7 3.13-7 7c0 6 7 10 7 10z"/></svg>',
+                        items: [
+                            { title: 'Alimentación', text: 'Controla la ingesta de líquidos según indicación médica\nLimita el consumo de potasio (bananos, naranjas, tomates)\nReduce el fósforo (lácteos, frutos secos)\nModera las proteínas según indicación médica\nEvita alimentos con alto contenido de sodio' },
+                            { title: 'Cuidados Generales', text: 'Mantén el acceso vascular limpio y seco\nNo uses joyas ni ropa ajustada en el brazo de la fístula\nReporta cualquier signo de infección inmediatamente\nSigue estrictamente el horario de diálisis\nPésate diariamente y registra los cambios' },
+                            { title: 'Monitoreo', text: 'Controla tu peso entre sesiones\nMonitora la producción de orina\nVigila signos de sobrecarga de líquidos\nRevisa regularmente tu acceso vascular\nMantén actualizados tus análisis de laboratorio' }
+                        ]
+                    },
+                     { 
+                        title: 'Cuidados para Diabetes', 
+                        icon: '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-pipette text-emerald-500"><path d="m2 22 1-1h3l9-9"/><path d="M3 21v-3l9-9"/><path d="m15 6 3.4-3.4a2.1 2.1 0 1 1 3 3L18 9l.4.4c.9.9.9 2.5 0 3.4l-2.1 2.1c-.9.9-2.5.9-3.4 0L12.5 15l-1-1Z"/></svg>',
+                        items: [
+                            { title: 'Alimentación', text: 'Controla las porciones y horarios de comida\nLimita carbohidratos simples y azúcares\nIncluye fibra en cada comida\nPrefiere granos integrales\nMantén horarios regulares de alimentación' },
+                            { title: 'Monitoreo', text: 'Mide tu glucosa según indicación médica\nRegistra los resultados en un diario\nConoce los síntomas de hipo e hiperglucemia\nLleva siempre contigo una fuente de glucosa\nRevisa tus pies diariamente' },
+                            { title: 'Cuidados Generales', text: 'Toma tus medicamentos puntualmente\nRota los sitios de inyección de insulina\nMantén un peso corporal saludable\nEjercítate regularmente\nCuida la higiene de tus pies' }
+                        ]
+                    },
+                     { 
+                        title: 'Cuidados para el Espectro Autista (TEA)', 
+                        icon: '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-brain-circuit text-purple-500"><path d="M12 5a3 3 0 1 0-5.993.25"/><path d="M12 5a3 3 0 1 1 5.993.25"/><path d="M15 13a3 3 0 1 0-5.993.25"/><path d="M15 13a3 3 0 1 1 5.993.25"/><path d="M9 13a3 3 0 1 1-5.993.25"/><path d="M6.007 13.25A3 3 0 1 0 9 13"/><path d="M12 21a3 3 0 1 0-5.993-.25"/><path d="M12 21a3 3 0 1 1 5.993.25"/><path d="M6.243 8.515A3 3 0 0 0 4.231 9.87a2.98 2.98 0 0 0-1.933 2.898"/><path d="M17.757 8.515A3 3 0 0 1 19.769 9.87a2.98 2.98 0 0 1 1.933 2.898"/><path d="M9.243 16.515A3 3 0 0 0 7.231 17.87a2.98 2.98 0 0 0-1.933 2.898"/><path d="M14.757 16.515A3 3 0 0 1 16.769 17.87a2.98 2.98 0 0 1 1.933 2.898"/><path d="M13.25 5.007A3 3 0 0 1 12 7a3 3 0 0 1-1.25-1.993"/><path d="M13.25 13.007A3 3 0 0 1 12 15a3 3 0 0 1-1.25-1.993"/><path d="M10.75 13.007A3 3 0 0 0 12 15a3 3 0 0 0 1.25-1.993"/><path d="M4.231 12.768A3 3 0 0 1 6 12a3 3 0 0 1 1.768.768"/><path d="M19.769 12.768A3 3 0 0 0 18 12a3 3 0 0 0-1.768.768"/><path d="M7.231 20.768A3 3 0 0 1 9 20a3 3 0 0 1 1.768.768"/><path d="M16.769 20.768A3 3 0 0 0 15 20a3 3 0 0 0-1.768.768"/></svg>',
+                        items: [
+                            { title: 'Comunicación y Entorno', text: 'Usar lenguaje claro, literal y directo.\nProporcionar instrucciones visuales (pictogramas, horarios).\nCrear un ambiente tranquilo, reduciendo estímulos sensoriales excesivos.\nOfrecer espacios seguros y de calma donde puedan retirarse.\nAnticipar cambios y comunicarlos con antelación.' },
+                            { title: 'Rutinas y Estructura', text: 'Establecer rutinas diarias predecibles y consistentes.\nUtilizar calendarios o agendas visuales para las actividades del día.\nDividir tareas complejas en pasos más pequeños y manejables.\nFomentar intereses y pasatiempos como herramientas de aprendizaje.\nOfrecer opciones limitadas para evitar sobrecarga en decisiones.' },
+                            { title: 'Apoyo Social y Terapéutico', text: 'Buscar terapias especializadas (ocupacional, del lenguaje, ABA).\nEnseñar habilidades sociales de forma explícita.\nFomentar la interacción en grupos pequeños y estructurados.\nValidar sus emociones y ayudar a identificar y gestionar la ansiedad.\nConectar con grupos de apoyo para familias y cuidadores.' }
+                        ]
+                    },
+                    { 
+                        title: 'Cuidados para Artritis', 
+                        icon: '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-dna text-amber-500"><path d="M2 15c6.667-6 13.333 0 20-6"/><path d="M9 22c1.798-1.998 2.518-3.999 2-6-1.54-5.997-5.52-5.996-7 0-1.328 5.38.74 6 2 6"/><path d="M22 8c-6.667 6-13.333 0-20 6"/><path d="M15 2c-1.798 1.998-2.518 3.999-2 6 1.54 5.997 5.52 5.996 7 0 1.328-5.38-.74-6-2-6"/></svg>',
+                        items: [
+                           { title: 'Ejercicio', text: 'Ejercicios de rango de movimiento diarios\nNatación o ejercicios en agua tibia\nCaminatas suaves y regulares\nEjercicios de fortalecimiento muscular\nYoga o tai chi para flexibilidad' },
+                           { title: 'Manejo del Dolor', text: 'Aplica calor antes del ejercicio\nUsa frío después de la actividad\nDescansa las articulaciones cuando duelan\nAlterna períodos de actividad y descanso\nUsa dispositivos de apoyo cuando sea necesario' },
+                           { title: 'Cuidados Diarios', text: 'Mantén un peso corporal saludable\nUsa técnicas de protección articular\nAdapta tu hogar para reducir el esfuerzo\nToma medicamentos según prescripción\nMantente activo dentro de tus límites' }
+                        ]
+                    }
+                ];
+                
+                content.innerHTML = `
+                    <div class="bg-blue-100 border-l-4 border-blue-500 text-blue-700 p-4 rounded-lg mb-6">
+                        <h4 class="font-bold">Información Importante</h4>
+                        <p class="text-sm">Esta información es de carácter educativo y no sustituye el consejo médico profesional. Siempre consulta con tu médico antes de hacer cambios en tu tratamiento o estilo de vida.</p>
+                    </div>
+                    ${wellnessData.map(category => `
+                        <div class="bg-white p-4 rounded-2xl shadow-sm mb-3">
+                            <h3 class="font-bold text-gray-800 text-lg flex items-center gap-3">${category.icon} ${category.title}</h3>
+                            <div class="mt-3 space-y-1">
+                                ${category.items.map(item => `
+                                    <div class="accordion-item">
+                                        <button class="accordion-header flex justify-between items-center w-full text-left py-2 text-gray-700 font-semibold border-t">
+                                            <span>${item.title}</span>
+                                            <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-chevron-down transition-transform duration-300"><path d="m6 9 6 6 6-6"/></svg>
+                                        </button>
+                                        <div class="accordion-content overflow-hidden max-h-0 transition-all duration-300 ease-in-out">
+                                            <ul class="list-disc list-inside pt-1 pb-3 pl-2 text-gray-600 text-sm space-y-1">
+                                                ${item.text.split('\n').map(line => `<li>${line.trim()}</li>`).join('')}
+                                            </ul>
+                                        </div>
+                                    </div>
+                                `).join('')}
+                            </div>
+                        </div>
+                    `).join('')}
+                `;
+
+                const accordionItems = content.querySelectorAll('.accordion-item');
+                accordionItems.forEach(item => {
+                    const header = item.querySelector('.accordion-header');
+                    header.addEventListener('click', () => {
+                        const content = item.querySelector('.accordion-content');
+                        const icon = header.querySelector('svg');
+                        const isOpen = content.style.maxHeight && content.style.maxHeight !== '0px';
+
+                        // Close all accordions in the same card
+                        const parentCard = item.closest('.bg-white');
+                        parentCard.querySelectorAll('.accordion-item').forEach(otherItem => {
+                            if (otherItem !== item) {
+                                otherItem.querySelector('.accordion-content').style.maxHeight = '0px';
+                                otherItem.querySelector('.accordion-header svg').classList.remove('rotate-180');
+                            }
+                        });
+                        
+                        if (isOpen) {
+                            content.style.maxHeight = '0px';
+                            icon.classList.remove('rotate-180');
+                        } else {
+                            content.style.maxHeight = content.scrollHeight + 'px';
+                            icon.classList.add('rotate-180');
+                        }
+                    });
+                });
+            };
+            
+            const renderBcmScreen = () => {
+                // Esta función se mantiene igual
+            };
+            
+            const renderSummary = () => {
+                // Esta función se mantiene igual
+            };
+
+            // MODAL DE CONTACTO
+            const contactModal = document.getElementById('contact-modal');
+            const contactModalContent = contactModal.querySelector('.bg-white');
+            const contactForm = document.getElementById('contact-form');
+
+            const openContactModal = () => {
+                contactModal.classList.remove('hidden');
+                setTimeout(() => contactModalContent.classList.remove('translate-y-full'), 10);
+            }
+            const closeContactModal = () => {
+                contactModalContent.classList.add('translate-y-full');
+                setTimeout(() => {
+                    contactModal.classList.add('hidden');
+                    contactForm.reset();
+                }, 300);
+            }
+            
+            contactForm.addEventListener('submit', (e) => {
+                e.preventDefault();
+                const formData = new FormData(contactForm);
+                const newContact = {
+                    id: Date.now(),
+                    name: formData.get('name'),
+                    role: formData.get('role'),
+                    phone: formData.get('phone'),
+                    notes: formData.get('notes'),
+                };
+                state.contacts.push(newContact);
+                closeContactModal();
+                renderAll();
+            });
+
+            // MODAL DE DIABETES
+            const diabetesModal = document.getElementById('diabetes-modal');
+            const diabetesModalContent = diabetesModal.querySelector('.bg-white');
+            const diabetesForm = document.getElementById('diabetes-form');
+
+            const openDiabetesModal = () => {
+                diabetesModal.classList.remove('hidden');
+                setTimeout(() => diabetesModalContent.classList.remove('translate-y-full'), 10);
+            }
+            const closeDiabetesModal = () => {
+                diabetesModalContent.classList.add('translate-y-full');
+                setTimeout(() => {
+                    diabetesModal.classList.add('hidden');
+                    diabetesForm.reset();
+                }, 300);
+            }
+            
+            diabetesForm.addEventListener('submit', (e) => {
+                e.preventDefault();
+                const formData = new FormData(diabetesForm);
+                const newRecord = {
+                    id: Date.now(),
+                    datetime: new Date().toISOString(),
+                    glucose: formData.get('glucose'),
+                    hba1c: formData.get('hba1c'),
+                    insulin: formData.get('insulin'),
+                    notes: formData.get('notes'),
+                };
+                state.diabetesRecords.push(newRecord);
+                closeDiabetesModal();
+                renderAll();
+            });
+
+            // MODAL DE ARTRITIS
+            const arthritisModal = document.getElementById('arthritis-modal');
+            const arthritisModalContent = arthritisModal.querySelector('.bg-white');
+            const arthritisForm = document.getElementById('arthritis-form');
+            const painLevelSelect = document.getElementById('pain-level-select');
+            const mobilityLevelSelect = document.getElementById('mobility-level-select');
+            
+            // Populate pain level select
+            const painLevels = ["0 - Sin dolor", "1 - Leve", "2 - Leve", "3 - Leve", "4 - Moderado", "5 - Moderado", "6 - Moderado", "7 - Moderado", "8 - Severo", "9 - Severo", "10 - Severo"];
+            if(painLevelSelect.options.length === 0) { // Evita duplicar opciones en recargas
+                painLevels.forEach((level, index) => {
+                    const option = document.createElement('option');
+                    option.value = index;
+                    option.textContent = level;
+                    painLevelSelect.appendChild(option);
+                });
+            }
+
+            const updateColor = (selectElement, infoFunction) => {
+                const info = infoFunction(selectElement.value);
+                selectElement.style.backgroundColor = info.color;
+                selectElement.style.color = info.textColor || 'black';
+                selectElement.style.fontWeight = 'bold';
+            }
+
+            painLevelSelect.addEventListener('change', () => updateColor(painLevelSelect, (val) => getPainInfo(val)));
+            mobilityLevelSelect.addEventListener('change', () => updateColor(mobilityLevelSelect, (val) => getMobilityInfo(val)));
+
+
+            const openArthritisModal = () => {
+                arthritisModal.classList.remove('hidden');
+                updateColor(painLevelSelect, (val) => getPainInfo(val));
+                updateColor(mobilityLevelSelect, (val) => getMobilityInfo(val));
+                setTimeout(() => arthritisModalContent.classList.remove('translate-y-full'), 10);
+            }
+            const closeArthritisModal = () => {
+                arthritisModalContent.classList.add('translate-y-full');
+                setTimeout(() => {
+                    arthritisModal.classList.add('hidden');
+                    arthritisForm.reset();
+                    document.getElementById('arthritis-meds-container').innerHTML = '';
+                    painLevelSelect.style.backgroundColor = '';
+                    painLevelSelect.style.color = '';
+                    mobilityLevelSelect.style.backgroundColor = '';
+                    mobilityLevelSelect.style.color = '';
+                }, 300);
+            }
+
+             arthritisForm.addEventListener('submit', (e) => {
+                e.preventDefault();
+                const formData = new FormData(arthritisForm);
+                const joints = [];
+                formData.getAll('joints').forEach(j => joints.push(j));
+
+                const meds = [];
+                document.querySelectorAll('#arthritis-meds-container > div').forEach(tag => {
+                    meds.push(tag.dataset.medName);
+                });
+                
+                const newRecord = {
+                    id: Date.now(),
+                    datetime: new Date().toISOString(),
+                    painLevel: formData.get('painLevel'),
+                    morningStiffness: formData.has('morningStiffness'),
+                    visibleSwelling: formData.has('visibleSwelling'),
+                    joints: joints,
+                    mobilityLimitation: formData.get('mobilityLimitation'),
+                    meds: meds,
+                    notes: formData.get('notes'),
+                };
+                state.arthritisRecords.push(newRecord);
+                closeArthritisModal();
+                renderAll();
+            });
+
+            // Lógica para agregar medicamentos en modal de artritis
+            const addArthritisMedBtn = document.getElementById('add-arthritis-med-btn');
+            const arthritisMedInput = document.getElementById('arthritis-med-input');
+            const arthritisMedsContainer = document.getElementById('arthritis-meds-container');
+
+            const addArthritisMedTag = (medName) => {
+                if (!medName.trim()) return;
+                const tag = document.createElement('div');
+                tag.className = 'bg-blue-100 text-blue-800 text-sm font-semibold px-2.5 py-1 rounded-full flex items-center gap-2';
+                tag.innerHTML = `
+                    <span>${medName}</span>
+                    <button type="button" class="remove-med-tag font-bold text-blue-600 hover:text-blue-800">&times;</button>
+                `;
+                tag.dataset.medName = medName;
+                
+                tag.querySelector('.remove-med-tag').addEventListener('click', () => {
+                    tag.remove();
+                });
+
+                arthritisMedsContainer.appendChild(tag);
+                arthritisMedInput.value = '';
+                arthritisMedInput.focus();
+            };
+
+            addArthritisMedBtn.addEventListener('click', () => {
+                addArthritisMedTag(arthritisMedInput.value);
+            });
+            
+            arthritisMedInput.addEventListener('keypress', (e) => {
+                if (e.key === 'Enter') {
+                    e.preventDefault();
+                    addArthritisMedTag(arthritisMedInput.value);
+                }
+            });
+            
+            // MODAL DE TEA
+            const teaModal = document.getElementById('tea-modal');
+            const teaModalContent = teaModal.querySelector('.bg-white');
+            const teaForm = document.getElementById('tea-form');
+            const anxietySlider = document.getElementById('anxiety-level');
+            const anxietyValue = document.getElementById('anxiety-level-value');
+
+            anxietySlider.addEventListener('input', () => {
+                anxietyValue.textContent = anxietySlider.value;
+            });
+
+            const openTeaModal = () => {
+                teaModal.classList.remove('hidden');
+                setTimeout(() => teaModalContent.classList.remove('translate-y-full'), 10);
+            }
+            const closeTeaModal = () => {
+                teaModalContent.classList.add('translate-y-full');
+                setTimeout(() => {
+                    teaModal.classList.add('hidden');
+                    teaForm.reset();
+                    anxietyValue.textContent = "6"; // Reset slider value display
+                }, 300);
+            }
+            
+            teaForm.addEventListener('submit', (e) => {
+                e.preventDefault();
+                const formData = new FormData(teaForm);
+                const socialInteractions = [];
+                formData.getAll('socialInteractions').forEach(i => socialInteractions.push(i));
+                const sensoryTriggers = [];
+                formData.getAll('sensoryTriggers').forEach(t => sensoryTriggers.push(t));
+
+                const newRecord = {
+                    id: Date.now(),
+                    datetime: new Date().toISOString(),
+                    mood: formData.get('mood'),
+                    anxietyLevel: formData.get('anxietyLevel'),
+                    emotionNotes: formData.get('emotionNotes'),
+                    socialInteractions: socialInteractions,
+                    socialNotes: formData.get('socialNotes'),
+                    sensoryOverload: formData.get('sensoryOverload'),
+                    sensoryTriggers: sensoryTriggers,
+                    sensoryNotes: formData.get('sensoryNotes'),
+                    routineChange: formData.get('routineChange'),
+                    changeHandling: formData.get('changeHandling'),
+                    routineNotes: formData.get('routineNotes'),
+                    sleepQuality: formData.get('sleepQuality'),
+                    sleepHours: formData.get('sleepHours'),
+                    appetite: formData.get('appetite'),
+                    foodNotes: formData.get('foodNotes'),
+                    stimming: formData.get('stimming'),
+                    specialInterest: formData.get('specialInterest'),
+                    positiveMoment: formData.get('positiveMoment'),
+                };
+                state.teaRecords.push(newRecord);
+                closeTeaModal();
+                renderAll();
+            });
+
+
+            const medModal = document.getElementById('med-modal');
+            const medModalContent = medModal.querySelector('.bg-white');
+            const medForm = document.getElementById('med-form');
+            const headerAddBtn = document.getElementById('add-med-btn-header');
+
+            const addTimeInput = (time = '') => {
+                const container = document.getElementById('times-container');
+                const newTimeDiv = document.createElement('div');
+                newTimeDiv.className = 'flex items-center gap-2';
+                newTimeDiv.innerHTML = `
+                    <input type="time" class="form-input flex-1" value="${time}" required>
+                    <button type="button" class="remove-time-btn text-red-400 hover:text-red-600">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-x-circle"><circle cx="12" cy="12" r="10"/><path d="m15 9-6 6"/><path d="m9 9 6 6"/></svg>
+                    </button>
+                `;
+                container.appendChild(newTimeDiv);
+                newTimeDiv.querySelector('.remove-time-btn').addEventListener('click', () => {
+                    newTimeDiv.remove();
+                    if (container.children.length === 0) {
+                        addTimeInput(); // Asegura que siempre haya al menos un input
+                    }
+                });
+            };
+
+
+            const openMedModal = () => {
+                medModal.classList.remove('hidden');
+                document.getElementById('times-container').innerHTML = ''; // Limpia horarios anteriores
+                addTimeInput(); // Agrega el primer input de hora por defecto
+                setTimeout(() => medModalContent.classList.remove('translate-y-full'), 10);
+            }
+            const closeMedModal = () => {
+                medModalContent.classList.add('translate-y-full');
+                setTimeout(() => {
+                    medModal.classList.add('hidden');
+                    medForm.reset(); // Resetea el formulario al cerrar
+                }, 300);
+            }
+            
+            medForm.addEventListener('submit', (e) => {
+                e.preventDefault();
+                const formData = new FormData(medForm);
+                const times = [];
+                document.querySelectorAll('#times-container input[type="time"]').forEach(input => {
+                    if (input.value) {
+                        // Convertir a formato 12 horas (AM/PM) para mostrar
+                        const [hour, minute] = input.value.split(':');
+                        const h = parseInt(hour, 10);
+                        const ampm = h >= 12 ? 'PM' : 'AM';
+                        const displayHour = h % 12 || 12;
+                        times.push(`${displayHour.toString().padStart(2, '0')}:${minute} ${ampm}`);
+                    }
+                });
+
+                if(times.length === 0) {
+                    alert("Por favor, agregue al menos un horario.");
+                    return;
+                }
+
+                const newMed = {
+                    id: Date.now(),
+                    name: formData.get('name'),
+                    dose: formData.get('dose'),
+                    frequency: formData.get('frequency'),
+                    times: times,
+                    notes: formData.get('notes'),
+                    reminders: true,
+                };
+                state.medications.push(newMed);
+                closeMedModal();
+                renderAll();
+            });
+
+            const appointmentModal = document.getElementById('appointment-modal');
+            const appointmentModalContent = appointmentModal.querySelector('.bg-white');
+            const appointmentForm = document.getElementById('appointment-form');
+            const headerAddAppointmentBtn = document.getElementById('add-appointment-btn-header');
+            
+            const openAppointmentModal = () => {
+                appointmentModal.classList.remove('hidden');
+                setTimeout(() => appointmentModalContent.classList.remove('translate-y-full'), 10);
+            }
+            const closeAppointmentModal = () => {
+                appointmentModalContent.classList.add('translate-y-full');
+                setTimeout(() => {
+                    appointmentModal.classList.add('hidden');
+                    appointmentForm.reset();
+                }, 300);
+            }
+
+            appointmentForm.addEventListener('submit', (e) => {
+                e.preventDefault();
+                const formData = new FormData(appointmentForm);
+                const newAppointment = {
+                    id: Date.now(),
+                    reason: formData.get('reason'),
+                    doctor: formData.get('doctor'),
+                    datetime: `${formData.get('date')}T${formData.get('time')}`,
+                    location: formData.get('location'),
+                    companion: formData.get('companion'),
+                    reminders: formData.get('reminders') === 'on'
+                };
+                state.appointments.push(newAppointment);
+                closeAppointmentModal();
+                renderAll();
+            });
+
+            // --- LÓGICA MODAL BCM ---
+            const bcmModal = document.getElementById('bcm-modal');
+            const bcmModalContent = bcmModal.querySelector('.bg-white');
+            const bcmForm = document.getElementById('bcm-form');
+
+            const openBcmModal = () => {
+                bcmModal.classList.remove('hidden');
+                setTimeout(() => bcmModalContent.classList.remove('translate-y-full'), 10);
+            }
+            const closeBcmModal = () => {
+                bcmModalContent.classList.add('translate-y-full');
+                setTimeout(() => {
+                    bcmModal.classList.add('hidden');
+                    bcmForm.reset();
+                }, 300);
+            }
+            
+            bcmForm.addEventListener('submit', (e) => {
+                e.preventDefault();
+                const formData = new FormData(bcmForm);
+                const newWeight = formData.get('pesoActual');
+                const newLiquid = formData.get('liquido');
+
+                if (newWeight) {
+                    state.bcm.pesoActual = parseFloat(newWeight);
+                }
+                if (newLiquid) {
+                    const now = new Date();
+                    state.bcm.records.push({
+                        time: now.toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'}),
+                        amount: parseInt(newLiquid)
+                    });
+                }
+                
+                if (state.bcm.pesoSeco === null) {
+                    state.bcm.pesoSeco = 0; 
+                    state.bcm.limiteDiario = 800; 
+                }
+
+                closeBcmModal();
+                renderAll();
+            });
+
+
+            // --- LÓGICA DE NOTIFICACIONES ---
+            const toast = document.getElementById('notification-toast');
+
+            const showNotification = (title, body) => {
+                document.getElementById('toast-title').textContent = title;
+                document.getElementById('toast-body').textContent = body;
+                toast.classList.remove('hidden');
+                setTimeout(() => toast.classList.add('hidden'), 5000);
+            };
+
+            const checkReminders = () => {
+                const now = new Date();
+                const currentMinutes = now.getHours() * 60 + now.getMinutes();
+
+                state.medications.forEach(med => {
+                    if (med.reminders) {
+                        med.times.forEach(time => {
+                            const [hours, minutes] = time.split(':').map(Number);
+                            const medTimeMinutes = hours * 60 + minutes;
+                            if (medTimeMinutes === currentMinutes) {
+                                showNotification('¡Hora del medicamento!', `Es hora de tomar tu ${med.name} (${med.dose}).`);
+                            }
+                        });
+                    }
+                });
+            };
+
+            const getNextMedication = () => {
+                const now = new Date();
+                let nextTake = null;
+
+                state.medications.forEach(med => {
+                    med.times.forEach(time => {
+                        const [hours, minutes] = time.split(':').map(Number);
+                        const takeTime = new Date();
+                        takeTime.setHours(hours, minutes, 0, 0);
+
+                        if (takeTime < now) {
+                            takeTime.setDate(takeTime.getDate() + 1);
+                        }
+
+                        if (!nextTake || takeTime < nextTake.nextTake) {
+                            nextTake = { med: med, time: time, nextTake: takeTime };
+                        }
+                    });
+                });
+                return nextTake;
+            };
+
+            // --- INICIALIZACIÓN ---
+            const setupEventListeners = () => {
+                closeMenuBtn.addEventListener('click', toggleMenu);
+                menuOverlay.addEventListener('click', toggleMenu);
+                
+                sideMenuItems.forEach(item => {
+                    item.addEventListener('click', (e) => {
+                        e.preventDefault();
+                        navigateTo(item.dataset.page);
+                    });
+                });
+
+                document.getElementById('login-btn').addEventListener('click', handleLogin);
+                document.getElementById('guest-login-btn').addEventListener('click', handleLogin);
+                document.getElementById('logout-btn').addEventListener('click', () => {
+                     navigateTo('login-screen');
+                });
+                document.getElementById('create-user-btn').addEventListener('click', () => {
+                    navigateTo('create-user-screen');
+                });
+                document.getElementById('back-to-login-btn').addEventListener('click', () => {
+                    navigateTo('login-screen');
+                });
+
+                headerAddBtn.addEventListener('click', openMedModal);
+                document.getElementById('add-time-btn').addEventListener('click', () => addTimeInput());
+                document.getElementById('cancel-med-modal').addEventListener('click', closeMedModal);
+                document.getElementById('cancel-med-modal-2').addEventListener('click', closeMedModal);
+                
+                headerAddAppointmentBtn.addEventListener('click', openAppointmentModal);
+                document.getElementById('cancel-appointment-modal').addEventListener('click', closeAppointmentModal);
+                document.getElementById('cancel-appointment-modal-2').addEventListener('click', closeAppointmentModal);
+
+                // Listeners para el nuevo modal de contacto
+                document.getElementById('cancel-contact-modal').addEventListener('click', closeContactModal);
+                document.getElementById('cancel-contact-modal-2').addEventListener('click', closeContactModal);
+
+                // Listeners para el nuevo modal de diabetes
+                document.getElementById('cancel-diabetes-modal').addEventListener('click', closeDiabetesModal);
+                document.getElementById('cancel-diabetes-modal-2').addEventListener('click', closeDiabetesModal);
+                
+                // Listeners para el nuevo modal de artritis
+                document.getElementById('cancel-arthritis-modal').addEventListener('click', closeArthritisModal);
+                document.getElementById('cancel-arthritis-modal-2').addEventListener('click', closeArthritisModal);
+
+                // Listeners para el nuevo modal de TEA
+                document.getElementById('cancel-tea-modal').addEventListener('click', closeTeaModal);
+                document.getElementById('cancel-tea-modal-2').addEventListener('click', closeTeaModal);
+
+                document.getElementById('cancel-bcm-modal').addEventListener('click', closeBcmModal);
+                document.getElementById('cancel-bcm-modal-2').addEventListener('click', closeBcmModal);
+
+                document.getElementById('close-toast').addEventListener('click', () => toast.classList.add('hidden'));
+            };
+
+            setupEventListeners();
+            navigateTo('login-screen');
+
+        });
+    </script>
+</body>
+</html>
+
