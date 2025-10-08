@@ -843,12 +843,46 @@
                      <div>
                          <label class="text-sm font-medium text-gray-600">Articulaciones afectadas</label>
                          <div class="mt-2 grid grid-cols-2 gap-x-4 gap-y-3">
-                             ${['Manos', 'Muñecas', 'Codos', 'Hombros', 'Cuello', 'Espalda', 'Caderas', 'Rodillas', 'Tobillos', 'Pies'].map(joint => `
-                                <label class="flex items-center space-x-2">
-                                    <input type="checkbox" name="joints" value="${joint}" class="rounded border-gray-400 text-blue-600 focus:ring-blue-500">
-                                    <span>${joint}</span>
-                                </label>
-                             `).join('')}
+                             <label class="flex items-center space-x-2">
+                                <input type="checkbox" name="joints" value="Manos" class="rounded border-gray-400 text-blue-600 focus:ring-blue-500">
+                                <span>Manos</span>
+                            </label>
+                            <label class="flex items-center space-x-2">
+                                <input type="checkbox" name="joints" value="Muñecas" class="rounded border-gray-400 text-blue-600 focus:ring-blue-500">
+                                <span>Muñecas</span>
+                            </label>
+                            <label class="flex items-center space-x-2">
+                                <input type="checkbox" name="joints" value="Codos" class="rounded border-gray-400 text-blue-600 focus:ring-blue-500">
+                                <span>Codos</span>
+                            </label>
+                            <label class="flex items-center space-x-2">
+                                <input type="checkbox" name="joints" value="Hombros" class="rounded border-gray-400 text-blue-600 focus:ring-blue-500">
+                                <span>Hombros</span>
+                            </label>
+                            <label class="flex items-center space-x-2">
+                                <input type="checkbox" name="joints" value="Cuello" class="rounded border-gray-400 text-blue-600 focus:ring-blue-500">
+                                <span>Cuello</span>
+                            </label>
+                            <label class="flex items-center space-x-2">
+                                <input type="checkbox" name="joints" value="Espalda" class="rounded border-gray-400 text-blue-600 focus:ring-blue-500">
+                                <span>Espalda</span>
+                            </label>
+                            <label class="flex items-center space-x-2">
+                                <input type="checkbox" name="joints" value="Caderas" class="rounded border-gray-400 text-blue-600 focus:ring-blue-500">
+                                <span>Caderas</span>
+                            </label>
+                            <label class="flex items-center space-x-2">
+                                <input type="checkbox" name="joints" value="Rodillas" class="rounded border-gray-400 text-blue-600 focus:ring-blue-500">
+                                <span>Rodillas</span>
+                            </label>
+                            <label class="flex items-center space-x-2">
+                                <input type="checkbox" name="joints" value="Tobillos" class="rounded border-gray-400 text-blue-600 focus:ring-blue-500">
+                                <span>Tobillos</span>
+                            </label>
+                            <label class="flex items-center space-x-2">
+                                <input type="checkbox" name="joints" value="Pies" class="rounded border-gray-400 text-blue-600 focus:ring-blue-500">
+                                <span>Pies</span>
+                            </label>
                          </div>
                      </div>
                       <div>
@@ -897,13 +931,8 @@
                         <h3 class="font-semibold text-gray-700">1. Estado de Ánimo y Emociones</h3>
                         <div>
                             <label class="text-sm font-medium text-gray-600">¿Cómo te sientes hoy?</label>
-                            <div class="mt-2 flex justify-around">
-                                ${['😠', '😟', '😐', '😊', '🤩'].map((emoji, index) => `
-                                    <div class="text-center">
-                                        <input type="radio" id="mood-${index}" name="mood" value="${emoji}" class="sr-only emoji-radio">
-                                        <label for="mood-${index}" class="text-4xl cursor-pointer p-2 rounded-lg border-2 border-transparent emoji-radio-label">${emoji}</label>
-                                    </div>
-                                `).join('')}
+                            <div id="tea-mood-container" class="mt-2 flex justify-around">
+                                <!-- Emojis will be populated by JS -->
                             </div>
                         </div>
                         <div>
@@ -924,13 +953,8 @@
                         <h3 class="font-semibold text-gray-700">2. Interacciones Sociales</h3>
                         <div>
                             <label class="text-sm font-medium text-gray-600">Interacciones Sociales Hoy</label>
-                             <div class="mt-2 grid grid-cols-3 gap-2">
-                                ${['Positivas', 'Neutrales', 'Con Dificultad'].map((type, index) => `
-                                    <div>
-                                        <input type="checkbox" name="socialInteractions" value="${type}" id="social-${index}" class="sr-only btn-checkbox">
-                                        <label for="social-${index}" class="btn-checkbox-label text-sm">${type}</label>
-                                    </div>
-                                `).join('')}
+                             <div id="tea-social-container" class="mt-2 grid grid-cols-3 gap-2">
+                                <!-- Interaction buttons will be populated by JS -->
                              </div>
                         </div>
                         <div>
@@ -957,13 +981,8 @@
                         </div>
                         <div>
                             <label class="text-sm font-medium text-gray-600">Disparadores Sensoriales Notados</label>
-                            <div class="mt-2 grid grid-cols-2 gap-2">
-                                ${['Ruidos fuertes', 'Luces brillantes', 'Multitudes', 'Texturas', 'Olores fuertes'].map((trigger, index) => `
-                                    <div>
-                                        <input type="checkbox" name="sensoryTriggers" value="${trigger}" id="trigger-${index}" class="sr-only btn-checkbox">
-                                        <label for="trigger-${index}" class="btn-checkbox-label text-sm">${trigger}</label>
-                                    </div>
-                                `).join('')}
+                            <div id="tea-sensory-triggers-container" class="mt-2 grid grid-cols-2 gap-2">
+                                <!-- Trigger buttons will be populated by JS -->
                             </div>
                         </div>
                          <div>
@@ -1120,6 +1139,44 @@
 
     <script>
         document.addEventListener('DOMContentLoaded', () => {
+            // --- Populate TEA Modal Dynamic Content ---
+            const populateTeaModal = () => {
+                const moodContainer = document.getElementById('tea-mood-container');
+                const socialContainer = document.getElementById('tea-social-container');
+                const triggersContainer = document.getElementById('tea-sensory-triggers-container');
+
+                if (moodContainer) {
+                    const moods = ['😠', '😟', '😐', '😊', '🤩'];
+                    moodContainer.innerHTML = moods.map((emoji, index) => `
+                        <div class="text-center">
+                            <input type="radio" id="mood-${index}" name="mood" value="${emoji}" class="sr-only emoji-radio">
+                            <label for="mood-${index}" class="text-4xl cursor-pointer p-2 rounded-lg border-2 border-transparent emoji-radio-label">${emoji}</label>
+                        </div>
+                    `).join('');
+                }
+                
+                if (socialContainer) {
+                    const socialInteractions = ['Positivas', 'Neutrales', 'Con Dificultad'];
+                    socialContainer.innerHTML = socialInteractions.map((type, index) => `
+                        <div>
+                            <input type="checkbox" name="socialInteractions" value="${type}" id="social-${index}" class="sr-only btn-checkbox">
+                            <label for="social-${index}" class="btn-checkbox-label text-sm">${type}</label>
+                        </div>
+                    `).join('');
+                }
+                
+                if (triggersContainer) {
+                    const sensoryTriggers = ['Ruidos fuertes', 'Luces brillantes', 'Multitudes', 'Texturas', 'Olores fuertes'];
+                    triggersContainer.innerHTML = sensoryTriggers.map((trigger, index) => `
+                        <div>
+                            <input type="checkbox" name="sensoryTriggers" value="${trigger}" id="trigger-${index}" class="sr-only btn-checkbox">
+                            <label for="trigger-${index}" class="btn-checkbox-label text-sm">${trigger}</label>
+                        </div>
+                    `).join('');
+                }
+            };
+            populateTeaModal();
+
             // --- FUNCIONES AUXILIARES ---
             const getFutureDateTime = (days, hours, minutes) => {
                 const date = new Date();
